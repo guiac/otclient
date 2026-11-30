@@ -113,6 +113,9 @@ g_html.addGlobalStyle('/data/styles/custom.css')
 -- try to add mods path too
 g_resources.addSearchPath(g_resources.getWorkDir() .. 'mods', true)
 
+-- módulos do projeto (monorepo: client-modules/ ao lado de client/), descobertos como os de modules/ e mods/
+g_resources.addSearchPath(g_resources.getWorkDir() .. '../client-modules', true)
+
 -- setup directory for saving configurations
 g_resources.setupUserWriteDir(('%s/'):format(g_app.getCompactName()))
 
