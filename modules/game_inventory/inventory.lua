@@ -546,8 +546,13 @@ function toggle()
 end
 
 function toggleAdventurerStyle(hasBlessing)
+    -- os slots só existem no painel aberto (onPanel); com o inventário minimizado o offPanel não tem helmet/amulet/...
+    -- e getSlotInfo(offPanel) quebrava em ui.amulet.amulet. Marcar no onPanel mantém o estilo ao abrir o inventário.
+    local ui = inventoryController.ui and inventoryController.ui.onPanel
+    if not ui then
+        return
+    end
     for slot, getSlotInfo in pairs(getSlotPanelBySlot) do
-        local ui = getInventoryUi()
         local slotPanel, toggler = getSlotInfo(ui)
         if slotPanel then
             slotPanel:setOn(hasBlessing)
