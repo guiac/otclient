@@ -2,6 +2,7 @@
 -- we have to load the first modules form here
 
 -- updater
+-- servidores:inicio (tools/cliente-beta/empacotar.sh troca este bloco no pacote do beta; nao mexer nos marcadores)
 Services = {
     --updater = "http://localhost/api/updater.php", --./updater
     --status = "http://localhost/login.php", --./client_entergame | ./client_topmenu
@@ -71,6 +72,7 @@ if ENABLE_SERVERS then
         }
     }
 end
+-- servidores:fim
 
 g_app.setName("OTClient - Redemption");
 g_app.setCompactName("otclient");
@@ -115,6 +117,8 @@ g_resources.addSearchPath(g_resources.getWorkDir() .. 'mods', true)
 
 -- módulos do projeto (monorepo: client-modules/ ao lado de client/), descobertos como os de modules/ e mods/
 g_resources.addSearchPath(g_resources.getWorkDir() .. '../client-modules', true)
+-- no pacote do beta (tools/cliente-beta/empacotar.sh) os módulos vão em client-modules/ dentro da pasta do cliente
+g_resources.addSearchPath(g_resources.getWorkDir() .. 'client-modules', true)
 
 -- setup directory for saving configurations
 g_resources.setupUserWriteDir(('%s/'):format(g_app.getCompactName()))
