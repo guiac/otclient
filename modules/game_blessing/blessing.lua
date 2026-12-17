@@ -115,27 +115,25 @@ function onUpdateBlessDialog(data)
         label.text:setText(entry.playerBlessCount .. " (" .. entry.store .. ")")
         label.enabled:setImageSource(totalCount >= 1 and ("images/" .. i .. "_on") or ("images/" .. i))
     end
-    local promotionText = (data.promotion ~= 0) and
-                              "Your character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by {30%, #f75f5f}." or
-                              "Your character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by {0%, #f75f5f}."
+    -- o servidor manda "tem promoção" no campo que o protocolo chama de premium; data.promotion é sempre 30 (a redução)
+    local promotionText = (data.premium ~= 0) and
+                              tr("Your character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by {30%%, #f75f5f}.") or
+                              tr("Your character is not promoted yet. With the promotion,\nyou lose {30%%, #f75f5f} less XP.")
     ui.promotionPanel.promotionStatusLabel:setColoredText(promotionText)
     ui.deathPenaltyPanel.fightRulesLabel:setColoredText(
-        "- Depending on the fair fight rules, you will lose between {" .. data.pvpMinXpLoss .. ", #f75f5f} and {" ..
-            data.pvpMaxXpLoss .. "%, #f75f5f} less XP and skill points \nupon your next PvP death.")
-    ui.deathPenaltyPanel.expLossLabel:setColoredText("- You will lose {" .. data.pveExpLoss ..
-                                                         "%, #f75f5f}% less XP and skill points upon your next PvE death.")
-    ui.deathPenaltyPanel.containerLossLabel:setColoredText("- There is a {" .. data.equipPvpLoss ..
-                                                               "%, #f75f5f} chance that you will lose your equipped container on your next death.")
+        tr("- Depending on the fair fight rules, you will lose between {%s, #f75f5f} and {%s%%, #f75f5f} less XP and skill points \nupon your next PvP death.",
+            data.pvpMinXpLoss, data.pvpMaxXpLoss))
+    ui.deathPenaltyPanel.expLossLabel:setColoredText(tr("- You will lose {%s%%, #f75f5f} less XP and skill points upon your next PvE death.", data.pveExpLoss))
+    ui.deathPenaltyPanel.containerLossLabel:setColoredText(tr("- There is a {%s%%, #f75f5f} chance that you will lose your equipped container on your next death.", data.equipPvpLoss))
 
-    ui.deathPenaltyPanel.equipmentLossLabel:setColoredText("- There is a {" .. data.equipPveLoss ..
-                                                               "%, #f75f5f} chance that you will lose items upon your next death.")
+    ui.deathPenaltyPanel.equipmentLossLabel:setColoredText(tr("- There is a {%s%%, #f75f5f} chance that you will lose items upon your next death.", data.equipPveLoss))
     ui.historyPanel.historyScrollArea:destroyChildren()
     local headerRow = g_ui.createWidget("historyData", ui.historyPanel.historyScrollArea)
     headerRow:setBackgroundColor("#363636")
     headerRow:setBorderColor("#00000077")
     headerRow:setBorderWidth(1)
-    headerRow.rank:setText("date")
-    headerRow.name:setText("Event")
+    headerRow.rank:setText(tr("Date"))
+    headerRow.name:setText(tr("Event"))
     headerRow.rank:setColor("#c0c0c0")
     headerRow.name:setColor("#c0c0c0")
     for index, entry in ipairs(data.logs) do
@@ -162,9 +160,9 @@ function onBlessingsChange(player, blessings, oldBlessings, blessVisualState)
         return
     end
     if blessings == Blessings.None then
-        blessedButton:setTooltip('You are currently not protected by any blessing.')
+        blessedButton:setTooltip(tr('You are currently not protected by any blessing.'))
     else
-        local lines = {'You are protected by the following blessings:'}
+        local lines = {tr('You are protected by the following blessings:')}
         for _, blessing in ipairs(BLESSINGS_LIST) do
             if Bit.hasBit(blessings, blessing.flag) then
                 lines[#lines + 1] = '- ' .. blessing.name

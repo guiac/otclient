@@ -68,11 +68,11 @@
        ============================================================================================== */
     /* Trade Header */
     .tradeHeader { padding: 5px; height: 50px; }
-    .currencySection { display: block; width: 100px; }
+    .currencySection { display: block; width: 92px; }
     .tradeCurrencyName { margin-top: 2px; }
     .tradeCurrencyIcon { margin-right: 5px; }
-    .tradeTabs { width: 50px; height: 34px; display: block; margin-left: auto; }
-    .tradeTab { width: 30px; height: -5px;  }
+    .tradeTabs { width: 56px; height: 34px; display: block; margin-left: auto; }
+    .tradeTab { width: 42px; height: -5px;  }
     .bottonTrade { --image-clip: 28 0 14 14; margin-right: 40px; }
     .bottonTrade:hover { --image-clip: 28 14 14 14; }
     .bottonTrade:active { --image-clip: 28 28 14 14; }
@@ -100,7 +100,7 @@
     .tradeTopRow { padding-right: 56px; height: 14px; }
     #amountScrollBar { width: 130px; }
     .tradePreviewBox { background: #1a1a1a; position: absolute; right: 4px; top: 4px; }
-    .tradeBuyButton { width: 29px; height: -15px; position: absolute; right: 2px; bottom: 0px; }
+    .tradeBuyButton { width: 38px; height: -15px; position: absolute; right: 2px; bottom: 0px; }
     .tradeRows { margin-top: 2px; padding-right: 56px; }
     .tradeRow { height: 14px; }
     .tradeFooterLabel { width: 55px; }
@@ -134,7 +134,7 @@
 
 
         <div id="panelBotons" placement="bottom-left" class="panelBotons">
-            <button *for="local buttonData in self.buttons" class="npc-button" *tooltip="buttonData.text"
+            <button *for="local buttonData in self.buttons" class="npc-button" *tooltip="tr(buttonData.text)"
                 *icon-clip="self:getIconClip(buttonData.id)" onclick="self:onConsoleTextClicked(buttonData.text)">
 
             </button>
@@ -168,7 +168,7 @@
                 <UIItem class="iconBox item" *item="item.ptr" />
                 <div class="itemInfoBlock">
                     <label id="nameLabel" class="tradeItemName fontText" *text="short_text(item.name, 18)"></label>
-                    <label id="infoLabel" class="tradeItemInfo fontText" *text="short_text('Price ' .. item.price .. ', ' .. item.weight .. ' oz', 22)"></label>
+                    <label id="infoLabel" class="tradeItemInfo fontText" *text="short_text(tr('Price ') .. item.price .. ', ' .. item.weight .. ' oz', 22)"></label>
                 </div>
             </div>
         </div>

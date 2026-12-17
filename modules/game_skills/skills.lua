@@ -267,8 +267,8 @@ local function hideOldClientStats()
         forgeSkills = g_game.getFeature(GameForgeSkillStats)
     }
     if features.newAppearance then
-        skillsWindow:recursiveGetChildById('regenerationTime'):getChildByIndex(1):setText('Food')
-        skillsWindow:recursiveGetChildById('experience'):getChildByIndex(1):setText('XP')
+        skillsWindow:recursiveGetChildById('regenerationTime'):getChildByIndex(1):setText(tr('Food'))
+        skillsWindow:recursiveGetChildById('experience'):getChildByIndex(1):setText(tr('XP'))
     end
     local version = g_game.getClientVersion()
     setSkillGroupVisibility('offence', features.charSkills)
@@ -490,7 +490,7 @@ end
 function resetExperienceCounter()
     local player = g_game.getLocalPlayer()
     if player then
-        modules.game_textmessage.displayGameMessage('Experience counter has been reset.')
+        modules.game_textmessage.displayGameMessage(tr('Experience counter has been reset.'))
     end
 end
 
@@ -1300,23 +1300,23 @@ local function updateExperienceRate(localPlayer)
 
     widget:setText(math.floor(expRateTotal) .. "%")
 
-    local tooltip = string.format("Your current XP gain rate amounts to %d%%.", math.floor(expRateTotal))
-    tooltip = tooltip .. string.format("\nYour XP gain rate is calculated as follows:\n- Base XP gain rate %d%%", baseRate)
+    local tooltip = tr("Your current XP gain rate amounts to %d%%.", math.floor(expRateTotal))
+    tooltip = tooltip .. tr("\nYour XP gain rate is calculated as follows:\n- Base XP gain rate %d%%", baseRate)
 
     if (ExpRating[ExperienceRate.VOUCHER] or 0) > 0 then
-        tooltip = tooltip .. string.format("\n- Voucher: %d%%", ExpRating[ExperienceRate.VOUCHER])
+        tooltip = tooltip .. tr("\n- Voucher: %d%%", ExpRating[ExperienceRate.VOUCHER])
     end
 
     if (ExpRating[ExperienceRate.XP_BOOST] or 0) > 0 then
-        tooltip = tooltip .. string.format("\n- XP Boost: %d%% (%s h remaining)", ExpRating[ExperienceRate.XP_BOOST],
+        tooltip = tooltip .. tr("\n- XP Boost: %d%% (%s h remaining)", ExpRating[ExperienceRate.XP_BOOST],
             formatTimeBySeconds(localPlayer:getStoreExpBoostTime()))
     end
 
     if (ExpRating[ExperienceRate.LOW_LEVEL] or 0) > 0 then
-        tooltip = tooltip .. string.format("\n- Low Level Bonus: %d%%", ExpRating[ExperienceRate.LOW_LEVEL])
+        tooltip = tooltip .. tr("\n- Low Level Bonus: %d%%", ExpRating[ExperienceRate.LOW_LEVEL])
     end
 
-    tooltip = tooltip .. string.format("\n- Stamina multiplier: x%.1f (%s h remaining)", staminaMultiplier / 100,
+    tooltip = tooltip .. tr("\n- Stamina multiplier: x%.1f (%s h remaining)", staminaMultiplier / 100,
         formatTimeByMinutes(localPlayer:getStamina() - 2340))
 
     xpgainrate:setTooltip(tooltip)
@@ -1432,7 +1432,7 @@ function onFlatDamageHealingChange(localPlayer, flatBonus)
     if char and skillSettings and skillSettings[char] and skillSettings[char]['offenceStats_visible'] ~= false then
         skillsWindow:recursiveGetChildById("separadorOnOffenceInfoChange"):setVisible(true)
     end
-    local tooltips = "This flat bonus is the main source of your character's power, added \nto most of the damage and healing values you cause."
+    local tooltips = tr("This flat bonus is the main source of your character's power, added \nto most of the damage and healing values you cause.")
     setSkillValueWithTooltips('damageHealing', flatBonus, tooltips, false)
 end
 
@@ -1445,7 +1445,7 @@ function onAttackInfoChange(localPlayer, attackValue, attackElement)
     if char and skillSettings and skillSettings[char] and skillSettings[char]['offenceStats_visible'] ~= false then
         skillsWindow:recursiveGetChildById("separadorOnOffenceInfoChange"):setVisible(true)
     end
-    local tooltips = "This is your character's basic attack power whenever you enter a \nfight with a weapon or your fists. It does not apply to any spells \nyou cast. The attack value is calculated from the weapon's attack\n value, the corresponding weapon skill, combat tactics, the bonus \nreceived from the Revelation Perks and the player's level. The \nvalue represents the average damage you would inflict on a\ncreature which had no kind of defence or protection."
+    local tooltips = tr("This is your character's basic attack power whenever you enter a \nfight with a weapon or your fists. It does not apply to any spells \nyou cast. The attack value is calculated from the weapon's attack\n value, the corresponding weapon skill, combat tactics, the bonus \nreceived from the Revelation Perks and the player's level. The \nvalue represents the average damage you would inflict on a\ncreature which had no kind of defence or protection.")
     setSkillValueWithTooltips('attackValue', attackValue, tooltips, false)
     local skill = skillsWindow:recursiveGetChildById("attackValue")
     if skill then
@@ -1479,12 +1479,13 @@ function onImbuementsChange(localPlayer, lifeLeech, manaLeech, critChance, critD
         skillsWindow:recursiveGetChildById("separadorOnOffenceInfoChange"):setVisible(true)
     end
     
+    -- GDMOT: no upstream estes textos estavam trocados entre si e com porcentagens fixas
     local tooltips = {
-        lifeLeech = "You have a +11.4% chance to trigger Onslaught, granting you 60% increased damage for all attacks.",
-        manaLeech = "You have a +1% chance to cause +1% extra damage.",
-        critChance = "Critical Hits deal more damage than normal attacks. They have a chance to be \ntriggered during combat, inflicting additional damage beyond the standard amount.",
-        critDamage = "You get +1% of the damage dealt as mana",
-        onslaught = "You get +1% of the damage dealt as hit points"
+        lifeLeech = tr("Part of the damage you deal comes back to you as hit points."),
+        manaLeech = tr("Part of the damage you deal comes back to you as mana."),
+        critChance = tr("Chance to deal a critical hit, which does more damage than a normal one."),
+        critDamage = tr("How much more damage a critical hit does."),
+        onslaught = tr("Chance to trigger Onslaught, which makes the attack do 60%% more damage.")
     }
     
     setSkillValueWithTooltips('lifeLeech', lifeLeech, tooltips.lifeLeech, true)
@@ -1552,12 +1553,13 @@ function onDefenseInfoChange(localPlayer, defense, armor, mantra, mitigation, do
         end
     end
     
+    -- GDMOT: no upstream estes textos estavam trocados entre si e com porcentagens fixas
     local tooltips = {
-        defense = "When attacked, you have a +9.6% chance to trigger Dodge, which \nwill fully mitigate the damage.",
-        armor = "Mitigation reduces most of the damage you take and varies based\non your shielding skill, equipped weapon, chosen combat tactics \nand any mitigation multipliers acquired in your Wheel of Destiny.",
-        mantra = "Mantra is a special bonus stat granted by certain monk equipment.\nIt improves your monk-specific abilities and combat effectiveness.",
-        mitigation = "This shows how well your armor protects you from all physical\nattacks.",
-        dodge = "This is your protection against all physical attacks in close combat \nas well as all distance physical attacks. The higher the defence value, the less damage you will take from melee physical hits. The defence\n value is calculated from your shield and/or weapon\n defence and the corresponding skill. Careful! \nYour defence value protects you only from hits of two creatures in a single round."
+        defense = tr("Protects you from physical attacks of up to two creatures per turn.\nIt comes from your shield, your weapon and your skill with them."),
+        armor = tr("This shows how well your armor protects you from all physical attacks."),
+        mantra = tr("Mantra is a special bonus stat granted by certain monk equipment."),
+        mitigation = tr("Reduces most of the damage you take. It comes from your shielding skill,\nyour weapon and your combat tactics."),
+        dodge = tr("Chance to dodge an attack and take no damage from it.")
     }
     
     setSkillValueWithTooltips('defenceValue', defense, tooltips.defense, false)
@@ -1580,9 +1582,9 @@ function onForgeBonusesChange(localPlayer, momentum, transcendence, amplificatio
     end
     
     local tooltips = {
-        momentum = "During combat, you have a +" .. math.floor(momentum * 10000) / 100 .. "% chance to trigger Momentum\n, which reduces all spell cooldowns by 2 seconds.",
-        transcendence = "During combat, you have a +" .. math.floor(transcendence * 10000) / 100 .. "% chance to trigger\nTranscendence, which transforms your character into a vocation-\nspecific avatar for 7 seconds. While in this form, you will benefit\nfrom a 15% damage reduction and guaranteed critical hits that \ndeal an additional 15% damage.",
-        amplification = "Effects of tiered items are amplified by +" .. math.floor(amplification * 10000) / 100 .. "%."
+        momentum = tr("In combat, you have a %s%% chance to trigger Momentum,\nwhich reduces all spell cooldowns by 2 seconds.", math.floor(momentum * 10000) / 100),
+        transcendence = tr("In combat, you have a %s%% chance to trigger Transcendence:\nfor 7 seconds you take less damage and every hit is critical.", math.floor(transcendence * 10000) / 100),
+        amplification = tr("Effects of tiered items are amplified by %s%%.", math.floor(amplification * 10000) / 100)
     }
 
     setSkillValueWithTooltips('momentum', momentum, tooltips.momentum, true)

@@ -151,7 +151,7 @@ UIWidget
 
     QtButton
       id: reset
-      text: "Reset"
+      !text: tr('Reset')
       anchors.right: parent.right
       anchors.top: prev.bottom
       margin-top: 10

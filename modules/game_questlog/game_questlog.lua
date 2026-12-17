@@ -637,10 +637,10 @@ local function showQuestTracker()
     -- Set up the miniwindow title and icon
     local titleWidget = trackerMiniWindow:getChildById('miniwindowTitle')
     if titleWidget then
-        titleWidget:setText('Quest Tracker')
+        titleWidget:setText(tr('Quest Tracker'))
     else
         -- Fallback to old method if miniwindowTitle doesn't exist
-        trackerMiniWindow:setText('Quest Tracker')
+        trackerMiniWindow:setText(tr('Quest Tracker'))
     end
     
     local iconWidget = trackerMiniWindow:getChildById('miniwindowIcon')
@@ -690,7 +690,7 @@ local function showQuestTracker()
         contextMenuButton.onClick = function(widget, mousePos)
             local menu = g_ui.createWidget('PopupMenu')
             menu:setGameMenu(true)
-            menu:addOption('Remove All quest', function()
+            menu:addOption(tr('Remove All quest'), function()
                 if settings[namePlayer] then
                     -- Store the mission IDs that are being removed for checkbox updates
                     local removedMissionIds = {}
@@ -729,7 +729,7 @@ local function showQuestTracker()
                     trackerMiniWindow.contentsPanel.list:getLayout():update()
                 end
             end)
-            menu:addOption('Remove completed quests', function()
+            menu:addOption(tr('Remove completed quests'), function()
                 if not settings[namePlayer] then
                     return
                 end
@@ -778,12 +778,12 @@ local function showQuestTracker()
                 sendQuestTracker(settings[namePlayer])
             end)
             menu:addSeparator()
-            menu:addCheckBox('Automatically track new quests', settings.autoTrackNewQuests or false, function(widget, checked)
+            menu:addCheckBox(tr('Automatically track new quests'), settings.autoTrackNewQuests or false, function(widget, checked)
                 settings.autoTrackNewQuests = checked
                 save()
                 sendQuestTracker(settings[namePlayer] or {})
             end)
-            menu:addCheckBox('Automatically untrack completed quests', settings.autoUntrackCompleted or false, function(widget, checked)
+            menu:addCheckBox(tr('Automatically untrack completed quests'), settings.autoUntrackCompleted or false, function(widget, checked)
                 settings.autoUntrackCompleted = checked
                 save()
                 sendQuestTracker(settings[namePlayer] or {})
@@ -1091,8 +1091,11 @@ function questLogController:onCheckChangeQuestTracker(event)
 end
 
 function questLogController:onFilterQuestLog(event)
-    if sortFunctions[event.text] then
-        sortQuestList(UITextList.questLogList, event.text)
+    -- GDMOT: a lista mostra a opcao traduzida
+    for ordem in pairs(sortFunctions) do
+        if event.text == ordem or event.text == tr(ordem) then
+            return sortQuestList(UITextList.questLogList, ordem)
+        end
     end
 end
 

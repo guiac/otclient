@@ -230,6 +230,10 @@ function displayMessage(mode, text)
     if not g_game.isOnline() then
         return
     end
+    -- GDMOT: client_textos traduz a mensagem do servidor na hora de mostrar
+    if trServer then
+        text = trServer(text)
+    end
     if g_game.getClientVersion() >= 1300 then
         MessageTypes[MessageModes.Loot] = MessageSettings.loot
         MessageTypes[MessageModes.ValuableLoot] = MessageSettings.valuableLoot

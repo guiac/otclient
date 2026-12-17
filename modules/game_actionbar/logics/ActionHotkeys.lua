@@ -68,12 +68,12 @@ local function manageKeyPress(window, keyCode, keyboardModifiers, keyText)
     window.buttonOk:setEnabled(true)
     if isHotkeyUsed(keyCombo) then
         window.warning:setVisible(true)
-        window.warning:setText("This hotkey is already in use and will be overwritten.")
+        window.warning:setText(tr("This hotkey is already in use and will be overwritten."))
     end
 
     if table.contains(blockedKeys, keyCombo) then
         window.warning:setVisible(true)
-        window.warning:setText("This hotkey is already in use and cannot be overwritten.")
+        window.warning:setText(tr("This hotkey is already in use and cannot be overwritten."))
         window.buttonOk:setEnabled(false)
     end
     return true
@@ -179,7 +179,7 @@ function assignHotkey(button)
     end
 
     barDesc = barDesc .. " Action Bar: Action Button " .. button:getId()
-    ui:setTitle('Edit Hotkey for "' .. barDesc .. '"')
+    ui:setTitle(tr('Edit Hotkey for "') .. barDesc .. '"')
 
     local chatMode = ActionBarController:findWidget("#chatMode")
     local display = ActionBarController:findWidget("#display")
@@ -189,7 +189,7 @@ function assignHotkey(button)
     local buttonClear = ActionBarController:findWidget("#buttonClear")
     local buttonClose = ActionBarController:findWidget("#buttonClose")
 
-    desc:setText('Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "' .. barDesc .. '".')
+    desc:setText(tr('Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "') .. barDesc .. '".')
 
     local currentHotkey = (button.cache and button.cache.hotkey) or ""
     if currentHotkey ~= "" then
@@ -201,9 +201,9 @@ function assignHotkey(button)
 
     local chatOn = modules.game_console.isChatEnabled()
     if chatOn then
-        chatMode:setText('Mode: "Chat On"')
+        chatMode:setText(tr('Mode: "Chat On"'))
     else
-        chatMode:setText('Mode: "Chat Off"')
+        chatMode:setText(tr('Mode: "Chat Off"'))
     end
 
     ui:grabKeyboard()
@@ -229,25 +229,25 @@ function assignHotkey(button)
         buttonOk:setEnabled(true)
         if isHotkeyUsed(keyCombo) then
             warning:setVisible(true)
-            warning:setText("This hotkey is already in use in Action Bar and will be overwritten.")
+            warning:setText(tr("This hotkey is already in use in Action Bar and will be overwritten."))
         end
 
         -- check game_hotkeys
         if isHotkeyUsedByGameHotkeys(keyCombo) then
             warning:setVisible(true)
-            warning:setText("This hotkey is already in use in Hotkeys Manager and will be overwritten.")
+            warning:setText(tr("This hotkey is already in use in Hotkeys Manager and will be overwritten."))
         end
 
         -- check keybinds
         if isHotkeyUsedByKeybinds(keyCombo) then
             warning:setVisible(true)
-            warning:setText("This hotkey is already in use in Keybinds and will be overwritten.")
+            warning:setText(tr("This hotkey is already in use in Keybinds and will be overwritten."))
             buttonOk:disable()
             return true
         end
         if table.contains(blockedKeys, keyCombo) then
             warning:setVisible(true)
-            warning:setText("This hotkey is already in use and cannot be overwritten.")
+            warning:setText(tr("This hotkey is already in use and cannot be overwritten."))
             buttonOk:setEnabled(false)
         end
         return true

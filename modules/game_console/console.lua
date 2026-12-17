@@ -1716,7 +1716,7 @@ function sendMessage(message, tab)
             speaktypedesc = 'privatePlayerToNpc'
         elseif tab == violationReportTab then
             if violationReportTab.locked then
-                modules.game_textmessage.displayFailureMessage('Wait for a gamemaster reply.')
+                modules.game_textmessage.displayFailureMessage(tr('Wait for a gamemaster reply.'))
                 dontAdd = true
             else
                 speaktypedesc = 'rvrContinue'
@@ -1806,6 +1806,11 @@ function onTalk(name, level, mode, message, channelId, creaturePos)
 
     if ignoreNpcMessages and isNpcMode then
         return
+    end
+
+    -- GDMOT: aviso do servidor em cima do personagem (poção, comida); fala de jogador e de NPC não é traduzida
+    if trServer and (mode == MessageModes.Potion or mode == MessageModes.MonsterSay) then
+        message = trServer(message)
     end
 
     speaktype = SpeakTypes[mode]
@@ -1983,7 +1988,7 @@ function doChannelListSubmit()
         if openPrivateChannelWith:lower() ~= g_game.getCharacterName():lower() then
             g_game.openPrivateChannel(openPrivateChannelWith)
         else
-            modules.game_textmessage.displayFailureMessage('You cannot create a private chat channel with yourself.')
+            modules.game_textmessage.displayFailureMessage(tr('You cannot create a private chat channel with yourself.'))
         end
     else
         local selectedChannelLabel = channelListPanel:getFocusedChild()

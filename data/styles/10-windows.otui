@@ -112,7 +112,7 @@ ActionAssignWindow < MainWindow
     margin-left: 130
     margin-top: -7
     text-auto-resize: true
-    text: Mode: "Chat On"
+    !text: tr('Mode: "Chat On"')
     font: Verdana Bold-11px
     color: #c0c0c0
 
@@ -136,7 +136,7 @@ ActionAssignWindow < MainWindow
     margin-left: -1
     text-auto-resize: true 
     text-wrap: true
-    text: Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "
+    !text: tr('Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "')
     font: Verdana Bold-11px
     color: #c0c0c0
 
@@ -148,7 +148,7 @@ ActionAssignWindow < MainWindow
     margin-top: 8
     margin-left: 5
     text-auto-resize: true
-    text: This hotkey is already in use and will be overwritten.
+    !text: tr('This hotkey is already in use and will be overwritten.')
     color: #f75f5f
     font: Verdana Bold-11px
     visible: false
@@ -165,7 +165,7 @@ ActionAssignWindow < MainWindow
     anchors.bottom: parent.bottom
     size: 45 21
     font: cipsoftFont
-    text: Close
+    !text: tr('Close')
     @onClick: self:getParent():destroy()
 
   Button
@@ -175,8 +175,7 @@ ActionAssignWindow < MainWindow
     anchors.bottom: parent.bottom
     size: 45 21
     font: cipsoftFont
-    text: Clear
-
+    !text: tr('Clear')
   Button
     id: buttonOk
     anchors.right: prev.left
@@ -184,8 +183,7 @@ ActionAssignWindow < MainWindow
     anchors.bottom: parent.bottom
     size: 45 21
     font: cipsoftFont
-    text: Ok
-
+    !text: tr('Ok')
 WindowPanel < Panel
   image-source: /images/ui/window
   padding-top: 3

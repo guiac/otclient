@@ -53,7 +53,7 @@ function controllerNpcTrader:onOpenNpcTrade(items, currencyId, currencyName)
 
     local currencyLabel = controllerNpcTrader:findWidget(".tradeCurrencyName")
     if currencyLabel then
-        currencyLabel:setText(controllerNpcTrader.currencyName)
+        currencyLabel:setText(tr(controllerNpcTrader.currencyName))
     end
     local currencyIcon = controllerNpcTrader:findWidget(".tradeCurrencyIcon")
     if currencyIcon then
@@ -110,7 +110,7 @@ function controllerNpcTrader:setTradeMode(mode)
     end
     local toggleButton = self:findWidget("#toggleButton")
     if toggleButton then
-        toggleButton:setText(mode == controllerNpcTrader.BUY and "Buy" or "Sell")
+        toggleButton:setText(mode == controllerNpcTrader.BUY and tr("Buy") or tr("Sell"))
     end
 
     self.shouldFocusFirst = true
@@ -224,10 +224,10 @@ function controllerNpcTrader:onTradeItemMouseRelease(item, widget, mousePos, mou
     if mouseButton == MouseRightButton then
         local menu = g_ui.createWidget('PopupMenu')
         menu:setGameMenu(true)
-        menu:addOption("Look", function()
+        menu:addOption(tr("Look"), function()
             g_game.inspectNpcTrade(item.ptr)
         end)
-        menu:addOption("Inspect", function()
+        menu:addOption(tr("Inspect"), function()
             g_game.inspectionObject(InspectObjectTypes.INSPECT_CYCLOPEDIA, item.ptr:getId())
         end)
         menu:display(mousePos)

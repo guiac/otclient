@@ -118,11 +118,9 @@ TopSliders < Panel
 
     $!on:
       image-clip: 0 34 17 17
-      tooltip: No further action buttons in this direction
-
+      !tooltip: tr('No further action buttons in this direction')
     $on:
-      tooltip: Move to the previous action button
-
+      !tooltip: tr('Move to the previous action button')
   UIButton
     id: first
     size: 17 17
@@ -136,11 +134,9 @@ TopSliders < Panel
 
     $!on:
       image-clip: 0 34 17 17
-      tooltip: No further action buttons in this direction
-
+      !tooltip: tr('No further action buttons in this direction')
     $on:
-      tooltip: Move to the first action button
-
+      !tooltip: tr('Move to the first action button')
 BottomSliders < Panel
   size: 34 17
 
@@ -161,11 +157,9 @@ BottomSliders < Panel
 
     $!on:
       image-clip: 0 34 17 17
-      tooltip: No further action buttons in this direction
-
+      !tooltip: tr('No further action buttons in this direction')
     $on:
-      tooltip: Move to the next action button
-
+      !tooltip: tr('Move to the next action button')
   UIButton
     id: last
     size: 17 17
@@ -182,11 +176,9 @@ BottomSliders < Panel
 
     $!on:
       image-clip: 0 34 17 17
-      tooltip: No further action buttons in this direction
-
+      !tooltip: tr('No further action buttons in this direction')
     $on:
-      tooltip: Move to the last action button
-
+      !tooltip: tr('Move to the last action button')
 Panel
   id: actionBar
   focusable: false

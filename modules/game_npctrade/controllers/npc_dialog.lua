@@ -65,7 +65,7 @@ end
 local function buildTalkingToEntry(npcName, timestamp)
     local prefix = timestamp and (timestamp .. " ") or ""
     return {
-        text = prefix .. "talking to " .. npcName,
+        text = prefix .. tr("talking to %s", npcName),
         color = NPC_DIALOG_HEADER_COLOR
     }
 end
@@ -148,6 +148,13 @@ function controllerNpcTrader:initNpcWindow(creature, buttons)
     self:updateChatButton()
     if not self.ui or not self.ui:isVisible() then
         self:loadHtml('templates/game_npctrader.html')
+        -- no estilo em CSS o texto de dentro do campo não passa pelo tr()
+        for selector, hint in pairs({ ["#chatInput"] = "Type here to chat", [".tradeSearchInput"] = "Type to search" }) do
+            local input = self:findWidget(selector)
+            if input then
+                input:mergeStyle({ placeholder = tr(hint) })
+            end
+        end
     end
     self:setupWindowDragBehavior()
     local creatureOutfit = self:findWidget("#creatureOutfit")
@@ -208,7 +215,7 @@ function onNpcTalk(name, level, mode, text, channelId, creaturePos)
             end
             local fullText = text
             if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
-                fullText = name .. " says: " .. text
+                fullText = tr("%s says:", name) .. " " .. text
             elseif mode == MessageModes.NpcTo then
                 fullText = name .. ": " .. text
             end
