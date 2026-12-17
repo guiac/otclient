@@ -176,7 +176,7 @@ local STORE_ICON_TAGS = {
     ["{capacityicon}"]            = {clip = "156 0 13 13", text = ""},
     ["{use}"]                     = {clip = "169 0 13 13", text = "can be used"},
     ["{useicon}"]                 = {clip = "169 0 13 13", text = ""},
-    ["{transferableprice}"]       = {clip = "182 0 13 13", text = "can be purchased with transferable Tibia Coins"},
+    ["{transferableprice}"]       = {clip = "182 0 13 13", text = "can be purchased with transferable GDM Coins"},
     ["{transferablepriceicon}"]   = {clip = "182 0 13 13", text = ""},
     ["{star}"]                    = {localImg = "/game_store/images/icon-star-gold", text = ""},
 }

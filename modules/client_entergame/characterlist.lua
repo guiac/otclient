@@ -476,7 +476,7 @@ local function onLoginWait(message, time)
     waitingWindow = g_ui.displayUI('waitinglist')
 
     local label = waitingWindow:getChildById('infoLabel')
-    label:setText(message)
+    label:setText(trServer and trServer(message) or message)
 
     updateWaitEvent = scheduleEvent(function()
         updateWait(g_clock.seconds(), g_clock.seconds() + time)
@@ -761,9 +761,9 @@ function CharacterList.create(characters, account, otui)
         local autoReconnect = not g_settings.getBoolean('autoReconnect', false)
         autoReconnectButton:setOn(autoReconnect)
         g_settings.set('autoReconnect', autoReconnect)
-        local statusText = autoReconnect and 'Auto reconnect: On' or 'Auto reconnect: off'
+        local statusText = tr(autoReconnect and 'Auto reconnect: On' or 'Auto reconnect: Off')
         if not shouldShowAppearance() then
-            statusText = autoReconnect and 'Auto reconnect:\n On' or 'Auto reconnect:\n off'
+            statusText = tr(autoReconnect and 'Auto reconnect:\n On' or 'Auto reconnect:\n Off')
         end
 
         autoReconnectButton:setText(statusText)
@@ -891,9 +891,9 @@ function CharacterList.show()
     autoReconnectButton:setOn(autoReconnect)
     local reconnectStatus = autoReconnect and 'On' or 'Off'
     if not shouldShowAppearance() then
-        autoReconnectButton:setText('Auto reconnect:\n ' .. reconnectStatus)
+        autoReconnectButton:setText(tr('Auto reconnect:\n ' .. reconnectStatus))
     else
-        autoReconnectButton:setText('Auto reconnect: ' .. reconnectStatus)
+        autoReconnectButton:setText(tr('Auto reconnect: ' .. reconnectStatus))
     end
 end
 

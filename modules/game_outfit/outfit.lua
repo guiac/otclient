@@ -101,7 +101,7 @@ local function showSelectionList(data, tempValue, tempField, onSelectCallback)
         local button = g_ui.createWidget("SelectionButton", window.selectionList)
         button:setId("0")
 
-        button.name:setText("None")
+        button.name:setText(tr("None"))
         if tempValue == 0 then
             focused = 0
         end
@@ -607,13 +607,13 @@ function newPreset()
     local presetWidget = g_ui.createWidget("PresetButton", window.presetsList)
     local presetId = #settings.presets + 1
     presetWidget:setId(presetId)
-    presetWidget.title:setText("New Preset")
+    presetWidget.title:setText(tr("New Preset"))
     local outfitCopy = table.copy(tempOutfit)
     presetWidget.creature:setOutfit(outfitCopy)
     --  presetWidget.creature:setCenter(true)
 
     settings.presets[presetId] = {
-        title = "New Preset",
+        title = tr("New Preset"),
         outfit = outfitCopy,
         aura = "None",
         effects = 0,
@@ -931,7 +931,7 @@ function showMounts()
 
     local button = g_ui.createWidget("SelectionButton", window.selectionList)
     button:setId(0)
-    button.name:setText("None")
+    button.name:setText(tr("None"))
     button.state = 0
     focused = 0
 
@@ -993,7 +993,7 @@ function showFamiliars()
 
     local button = g_ui.createWidget("SelectionButton", window.selectionList)
     button:setId(0)
-    button.name:setText("None")
+    button.name:setText(tr("None"))
     focused = 0
     for _, familiarData in ipairs(ServerData.familiars) do
         local button = g_ui.createWidget("SelectionButton", window.selectionList)
@@ -1109,7 +1109,7 @@ function showHealthBars()
         button:setId("0")
 
         button.outfit:hide()
-        button.name:setText("None")
+        button.name:setText(tr("None"))
         if tempOutfit.healthBar == 0 then
             focused = 0
         end
@@ -1166,7 +1166,7 @@ function showTitle()
         button:setId("0")
 
 
-        button.name:setText("None")
+        button.name:setText(tr("None"))
         if tempOutfit.tile == 0 then
             focused = 0
         end
@@ -1345,7 +1345,7 @@ end
 
 function onAuraSelect(list, focusedChild, unfocusedChild, reason)
     local auraName = window.appearance.settings["aura"].name:getText()
-    if auraName ~= "None" then
+    if auraName ~= tr("None") then
         local auraId = tonumber(lastSelectAura)
         if auraId then
             previewCreature:getCreature():detachEffectById(auraId)
@@ -1371,7 +1371,7 @@ end
 
 function onWingsSelect(list, focusedChild, unfocusedChild, reason)
     local wingsName = window.appearance.settings["wings"].name:getText()
-    if wingsName ~= "None" then
+    if wingsName ~= tr("None") then
         local wingsId = tonumber(lastSelectWings)
         if wingsId then
             previewCreature:getCreature():detachEffectById(wingsId)
@@ -1430,7 +1430,7 @@ function onShaderSelect(list, focusedChild, unfocusedChild, reason)
 end
 
 function onHealthBarSelect(list, focusedChild, unfocusedChild, reason)
-    if window.appearance.settings["healthBar"].name:getText() ~= "None" then
+    if window.appearance.settings["healthBar"].name:getText() ~= tr("None") then
         previewCreature:getCreature():detachEffectById(tonumber(window.appearance.settings["healthBar"].name:getText()))
     end
     if focusedChild then
@@ -1449,7 +1449,7 @@ end
 
 function onEffectBarSelect(list, focusedChild, unfocusedChild, reason)
     local effectName = window.appearance.settings["effects"].name:getText()
-    if effectName ~= "None" then
+    if effectName ~= tr("None") then
         local effectId = tonumber(lastSelectEffects)
         if effectId then
             previewCreature:getCreature():detachEffectById(effectId)
@@ -1475,7 +1475,7 @@ function onEffectBarSelect(list, focusedChild, unfocusedChild, reason)
 end
 
 function onTitleSelect(list, focusedChild, unfocusedChild, reason)
-    if window.appearance.settings["title"].name:getText() ~= "None" then
+    if window.appearance.settings["title"].name:getText() ~= tr("None") then
         previewCreature:getCreature():clearTitle()
     end
 
@@ -1498,7 +1498,7 @@ end
 
 function updateAppearanceText(widget, text)
     if window.appearance.settings[widget] then
-        window.appearance.settings[widget].name:setText(text)
+        window.appearance.settings[widget].name:setText(text == "None" and tr(text) or text)
     end
 end
 

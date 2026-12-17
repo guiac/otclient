@@ -309,7 +309,7 @@ function onGameShopUpdatePoints(data)
         transferWindow.taskPointsCoin:hide()
     end
 
-    transferWindow.coinsBalance:setText(tr("Transferable Tibia Coins: ") .. comma_value(premiumPoints))
+    transferWindow.coinsBalance:setText(tr("Transferable GDM Coins: ") .. comma_value(premiumPoints))
     transferWindow.coinsAmountScrollbar:setMaximum(premiumPoints)
 end
 

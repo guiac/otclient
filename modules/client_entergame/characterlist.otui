@@ -83,7 +83,7 @@ CharacterWidget < UIWidget
     margin-left: 236
     margin-top: 2
     visible: false
-    tooltip: Pin this character to have it always shown at the top of the list.
+    !tooltip: tr('Pin this character to have it always shown at the top of the list.')
     icon-source: /game_questlog/images/icon-pin
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
@@ -91,7 +91,7 @@ CharacterWidget < UIWidget
       end
     @onCheckChange: onPinCharacter(self, self:isChecked())
     $checked:
-      tooltip: Remove pin from this character.
+      !tooltip: tr('Remove pin from this character.')
       image-color: red
 
   Label
