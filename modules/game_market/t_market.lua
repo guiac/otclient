@@ -73,7 +73,7 @@ local enableClassification = {1, 3, 7, 8, 13, 15, 17, 18, 19, 20, 21, 24, 25, 27
                               MarketCategoryWeaponsWands, MarketCategoryWeaponsAll}
 
 function onMarketErrorMessage(messageMode, message)
-    displayInfoBox("Error", message)
+    displayInfoBox(tr("Error"), message)
 end
 
 function init()
@@ -173,7 +173,7 @@ function buyPoints()
     if Services.getCoinsUrl and Services.getCoinsUrl ~= "" then
         g_platform.openUrl(Services.getCoinsUrl)
     else
-        displayInfoBox("Information", "Donation URL not configured. Please contact the server administrator.")
+        displayInfoBox(tr("Information"), tr("Donation URL not configured. Please contact the server administrator."))
     end
 end
 
@@ -421,8 +421,8 @@ function onParseStoreGetCoin(coins, transferableCoins)
         return
     end
 
-    local coinTooltip = "Total GDM Coins: " .. comma_value(coins + transferableCoins) ..
-                            "\nIncluded transferable GDM Coins: " .. comma_value(transferableCoins)
+    local coinTooltip = tr("Total GDM Coins") .. ": " .. comma_value(coins + transferableCoins) ..
+                            "\n" .. tr("Included transferable GDM Coins") .. ": " .. comma_value(transferableCoins)
 
     marketWindow.contentPanel.coinPanel.gold:setText(comma_value(transferableCoins))
     marketWindow.contentPanel.coinPanel.gold:setTooltip(coinTooltip)
@@ -460,7 +460,7 @@ function onResourcesBalanceChange(value, oldBalance, resourceType)
     local playerBank = g_game.getLocalPlayer():getResourceBalance(ResourceTypes.BANK_BALANCE)
     local playerInventory = g_game.getLocalPlayer():getResourceBalance(ResourceTypes.GOLD_EQUIPPED)
     local playerCoins = getTransferableTibiaCoins()
-    local moneyTooltip = "Cash: " .. comma_value(playerInventory) .. "\nBank: " .. comma_value(playerBank)
+    local moneyTooltip = tr("Cash") .. ": " .. comma_value(playerInventory) .. "\n" .. tr("Bank") .. ": " .. comma_value(playerBank)
 
     marketWindow.contentPanel.moneyPanel.gold:setText(comma_value(playerBank + playerInventory))
     marketWindow.contentPanel.moneyPanel.gold:setTooltip(moneyTooltip)
@@ -627,7 +627,7 @@ function onMarketEnter(items, offerCount, balance, vocation)
         local widget = g_ui.createWidget('CategoryItemListLabel', marketWindow.contentPanel.category)
         widget.categoryId = pair[1]
         widget:setId(pair[2])
-        widget:setText(pair[2])
+        widget:setText(tr(pair[2]))
     end
 
     local firstWidget = marketWindow.contentPanel.category:getFirstChild()
@@ -1143,15 +1143,15 @@ function onSelectChildCategory(widget, selected, keepFilter)
 
         if table.contains(enableClassification, selected.categoryId) then
             marketWindow.contentPanel.classFilter:clearOptions()
-            marketWindow.contentPanel.classFilter:addOption("All", nil, true)
-            marketWindow.contentPanel.classFilter:addOption("None", nil, true)
+            marketWindow.contentPanel.classFilter:addOption(tr("All"), nil, true)
+            marketWindow.contentPanel.classFilter:addOption(tr("None"), nil, true)
             for i = 1, 4 do
-                marketWindow.contentPanel.classFilter:addOption("Class " .. i, nil, true)
+                marketWindow.contentPanel.classFilter:addOption(tr("Class ") .. i, nil, true)
             end
 
             marketWindow.contentPanel.tierFilter:clearOptions()
             for i = 0, 10 do
-                marketWindow.contentPanel.tierFilter:addOption("Tier " .. i, nil, true)
+                marketWindow.contentPanel.tierFilter:addOption(tr("Tier ") .. i, nil, true)
             end
         else
             marketWindow.contentPanel.classFilter:clearOptions()
@@ -1598,7 +1598,7 @@ function onAcceptBuyOffer()
     -- Check if trying to accept own offer
     local player = g_game.getLocalPlayer()
     if player and currentOffer.holder == player:getName() then
-        displayInfoBox("Error", "You cannot accept your own offer.")
+        displayInfoBox(tr("Error"), tr("You cannot accept your own offer."))
         return
     end
 
@@ -1612,7 +1612,7 @@ function updateCreateCount(widget, value)
         value = math.cround(value, widget:getIncrementValue())
     end
 
-    mainMarket.createOfferAmount:setText("Amount: " .. value)
+    mainMarket.createOfferAmount:setText(tr("Amount: ") .. value)
 
     -- Revalidate price when amount changes to catch overflow conditions
     if #mainMarket.piecePriceCreate:getText() > 0 then
@@ -1699,9 +1699,9 @@ function onPiecePriceEdit(widget)
 
         if amount > 0 and numericValue > maxSafeValue / amount then
             -- Overflow would occur - disable create button and show warning
-            mainMarket.grossAmount:setText("TOO LARGE")
+            mainMarket.grossAmount:setText(tr("TOO LARGE"))
             mainMarket.grossAmount.value = numericValue
-            mainMarket.profitAmount:setText("TOO LARGE")
+            mainMarket.profitAmount:setText(tr("TOO LARGE"))
             mainMarket.createButton:setEnabled(false)
             mainMarket.feeAmount:setText(convertGold(fee))
             return
@@ -1761,9 +1761,9 @@ function onPiecePriceEdit(widget)
 
         if amount > 0 and numericValue > maxSafeValue / amount then
             -- Overflow would occur - disable create button and show warning
-            mainMarket.grossAmount:setText("TOO LARGE")
+            mainMarket.grossAmount:setText(tr("TOO LARGE"))
             mainMarket.grossAmount.value = numericValue
-            mainMarket.profitAmount:setText("TOO LARGE")
+            mainMarket.profitAmount:setText(tr("TOO LARGE"))
             mainMarket.createButton:setEnabled(false)
             mainMarket.feeAmount:setText(convertGold(fee))
             return
@@ -1786,14 +1786,14 @@ function changeOfferType(widget, primary)
         widget:setChecked(true)
         mainMarket.createOfferBuy:setChecked(false)
         currentActionType = 1
-        mainMarket.grossProfit:setText("Gross Profit:")
-        mainMarket.profitLabel:setText("Total Profit:")
+        mainMarket.grossProfit:setText(tr("Gross Profit:"))
+        mainMarket.profitLabel:setText(tr("Total Profit:"))
     else
         widget:setChecked(true)
         mainMarket.createOfferSell:setChecked(false)
         currentActionType = 0
-        mainMarket.grossProfit:setText("Price:")
-        mainMarket.profitLabel:setText("Total Price:")
+        mainMarket.grossProfit:setText(tr("Price:"))
+        mainMarket.profitLabel:setText(tr("Total Price:"))
     end
 
     mainMarket.piecePriceCreate:clearText()
@@ -1801,7 +1801,7 @@ end
 
 function createMarketOffer()
     if table.empty(lastSelectedItem) then
-        displayInfoBox("Error", "No item selected.")
+        displayInfoBox(tr("Error"), tr("No item selected."))
         return
     end
 
@@ -1812,12 +1812,12 @@ function createMarketOffer()
     local piecePrice = tonumber(mainMarket.grossAmount.value)
 
     if not amount or not piecePrice then
-        displayInfoBox("Error", "Invalid amount or price.")
+        displayInfoBox(tr("Error"), tr("Invalid amount or price."))
         return
     end
 
     if amount <= 0 or piecePrice <= 0 then
-        displayInfoBox("Error", "Amount and price must be greater than zero.")
+        displayInfoBox(tr("Error"), tr("Amount and price must be greater than zero."))
         return
     end
 
@@ -1827,7 +1827,7 @@ function createMarketOffer()
         local maxSafeValue = 9007199254740992 -- 2^53
         if piecePrice > maxSafeValue / amount then
             -- Overflow would occur, reject the offer
-            displayInfoBox("Error", "Total order value is too large. Please reduce the amount or piece price.")
+            displayInfoBox(tr("Error"), tr("Total order value is too large. Please reduce the amount or piece price."))
             return
         end
 
@@ -1843,8 +1843,7 @@ function createMarketOffer()
 
         local totalCost = totalOrderValue + fee
         if getTotalMoney() < totalCost then
-            displayInfoBox("Error", "Insufficient gold. You need " .. comma_value(totalCost) ..
-                " gold to create this buy offer.")
+            displayInfoBox(tr("Error"), tr("Insufficient gold. You need %s gold to create this buy offer.", comma_value(totalCost)))
             return
         end
     else
@@ -1852,8 +1851,8 @@ function createMarketOffer()
         local itemCount = lastSelectedItem.itemId == 22118 and getTransferableTibiaCoins() or
                               getDepotItemCount(lastSelectedItem.itemId, lastSelectedItem.tier or 0)
         if itemCount < amount then
-            displayInfoBox("Error",
-                "Insufficient items in depot. You have " .. itemCount .. " but need " .. amount .. ".")
+            displayInfoBox(tr("Error"),
+                tr("Insufficient items in depot. You have %s but need %s.", itemCount, amount))
             return
         end
     end
@@ -1942,17 +1941,17 @@ function onSearchItem(textField)
 
     if sortButtons["classFilter"] == -1 then
         marketWindow.contentPanel.classFilter:clearOptions()
-        marketWindow.contentPanel.classFilter:addOption("All", nil, true)
-        marketWindow.contentPanel.classFilter:addOption("None", nil, true)
+        marketWindow.contentPanel.classFilter:addOption(tr("All"), nil, true)
+        marketWindow.contentPanel.classFilter:addOption(tr("None"), nil, true)
         for i = 1, 4 do
-            marketWindow.contentPanel.classFilter:addOption("Class " .. i, nil, true)
+            marketWindow.contentPanel.classFilter:addOption(tr("Class ") .. i, nil, true)
         end
     end
 
     if sortButtons["tierFilter"] == 0 then
         marketWindow.contentPanel.tierFilter:clearOptions()
         for i = 0, 10 do
-            marketWindow.contentPanel.tierFilter:addOption("Tier " .. i, nil, true)
+            marketWindow.contentPanel.tierFilter:addOption(tr("Tier ") .. i, nil, true)
         end
     end
 
@@ -2081,10 +2080,10 @@ function onShowRedirect(item)
 
     if sortButtons["classFilter"] == -1 then
         marketWindow.contentPanel.classFilter:clearOptions()
-        marketWindow.contentPanel.classFilter:addOption("All", nil, true)
-        marketWindow.contentPanel.classFilter:addOption("None", nil, true)
+        marketWindow.contentPanel.classFilter:addOption(tr("All"), nil, true)
+        marketWindow.contentPanel.classFilter:addOption(tr("None"), nil, true)
         for i = 1, 4 do
-            marketWindow.contentPanel.classFilter:addOption("Class " .. i, nil, true)
+            marketWindow.contentPanel.classFilter:addOption(tr("Class ") .. i, nil, true)
         end
     end
 
@@ -2302,13 +2301,13 @@ function onMarketDetail(itemID, details, purchase, sale, tier)
     for i, str in pairs(details) do
         if #str > 0 then
             local widget = g_ui.createWidget('DatailsLabel', marketWindow.contentPanel.detailsMarket.detailsList)
-            widget:setText((MarketDetailNames[i] or ("Detail " .. i .. ": ")) .. str)
+            widget:setText((MarketDetailNames[i] and tr(MarketDetailNames[i]) or (tr("Detail") .. " " .. i .. ": ")) .. str)
         end
     end
 
     marketWindow.contentPanel.detailsMarket.statisticsList:destroyChildren()
     local purchaseWidget = g_ui.createWidget('StatisticWidget', marketWindow.contentPanel.detailsMarket.statisticsList)
-    purchaseWidget.header:setText("Buy Offers:")
+    purchaseWidget.header:setText(tr("Buy Offers:"))
     if #purchase > 0 then
         local stats = purchase[1]
         local numTransactions = stats[3]
@@ -2331,7 +2330,7 @@ function onMarketDetail(itemID, details, purchase, sale, tier)
     end
 
     local saleWidget = g_ui.createWidget('StatisticWidget', marketWindow.contentPanel.detailsMarket.statisticsList)
-    saleWidget.header:setText("Sell Offers:")
+    saleWidget.header:setText(tr("Sell Offers:"))
     if #sale > 0 then
         local stats = sale[1]
         local numTransactions = stats[3]

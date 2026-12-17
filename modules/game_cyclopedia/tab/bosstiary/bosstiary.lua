@@ -5,21 +5,21 @@ function showBosstiary()
     Cyclopedia.Bosstiary.Page = 1
     g_game.requestBosstiaryInfo()
     UI.FilterBase.BaneIcon:setTooltip(
-        "Bane\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 5\nExpertise: 15\nMastery: 30")
+        tr("Bane\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 5\nExpertise: 15\nMastery: 30"))
     -- UI.FilterBase.BaneIcon:setTooltipAlign(AlignTopLeft)
     UI.FilterBase.ArchfoeIcon:setTooltip(
-        "Archfoe\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60")
+        tr("Archfoe\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60"))
     -- UI.FilterBase.ArchfoeIcon:setTooltipAlign(AlignTopLeft)
     UI.FilterBase.NemesisIcon:setTooltip(
-        "Nemesis\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60")
+        tr("Nemesis\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60"))
     -- UI.FilterBase.NemesisIcon:setTooltipAlign(AlignTopLeft)
-    UI.StarBase.Info1:setTooltip("Once you have reached the Prowess level, you can assign the boss\nto a boss slot.")
+    UI.StarBase.Info1:setTooltip(tr("Once you have reached the Prowess level, you can assign the boss\nto a boss slot."))
     -- UI.StarBase.Info1:setTooltipAlign(AlignTopLeft)
     UI.StarBase.Info2:setTooltip(
-        "Once you have reached the Expertise Level, you can display the\nboss on a Podium of Vigour.")
+        tr("Once you have reached the Expertise Level, you can display the\nboss on a Podium of Vigour."))
     -- UI.StarBase.Info2:setTooltipAlign(AlignTopLeft)
     UI.StarBase.Info3:setTooltip(
-        "Once you have reached the Mastery Level, youl will receive an\nadditional 25% loot bonus when the boss is assigned to a boss slot.")
+        tr("Once you have reached the Mastery Level, youl will receive an\nadditional 25%% loot bonus when the boss is assigned to a boss slot."))
     -- UI.StarBase.Info3:setTooltipAlign(AlignTopLeft)
     controllerCyclopedia.ui.CharmsBase:setVisible(false)
     controllerCyclopedia.ui.GoldBase:setVisible(false)
@@ -363,7 +363,7 @@ function Cyclopedia.CreateBosstiaryCreature(data)
     local fullText = ""
 
     if data.kills >= CONFIG[data.category].MASTERY then
-        fullText = "(fully unlocked)"
+        fullText = tr("(fully unlocked)")
     end
 
     widget.ProgressBorder1:setTooltip(string.format(" %d / %d %s", data.kills, CONFIG[data.category].PROWESS, fullText))
@@ -393,15 +393,15 @@ function Cyclopedia.CreateBosstiaryCreature(data)
 
     if data.category == CATEGORY.BANE then
         widget.TypeIcon:setTooltip(
-            "Bane\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 5\nExpertise: 15\nMastery: 30")
+            tr("Bane\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 5\nExpertise: 15\nMastery: 30"))
         -- widget.TypeIcon:setTooltipAlign(AlignTopLeft)
     elseif data.category == CATEGORY.ARCHFOE then
         widget.TypeIcon:setTooltip(
-            "Archfoe\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60")
+            tr("Archfoe\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60"))
         -- widget.TypeIcon:setTooltipAlign(AlignTopLeft)
     elseif data.category == CATEGORY.NEMESIS then
         widget.TypeIcon:setTooltip(
-            "Nemesis\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60")
+            tr("Nemesis\n\nFor unlocking a level, you will receive the following boss points:\nProwess: 10\nExpertise: 30\nMastery: 60"))
         -- widget.TypeIcon:setTooltipAlign(AlignTopLeft)
     end
     widget.ProgressValue:setText(data.kills)

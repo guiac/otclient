@@ -237,7 +237,7 @@ function LootAnalyser:updateWindow(updateScroll, ignoreVisible)
 		LootAnalyser.window.contentsPanel.lootTargetBG.lootArrow:setMarginLeft(math.min(targetMaxMargin, math.ceil(percent)))
 	end
 
-	LootAnalyser.window.contentsPanel.lootTargetBG:setTooltip(string.format("Current: %d\nTarget: %d", LootAnalyser.goldHour, LootAnalyser.target))
+	LootAnalyser.window.contentsPanel.lootTargetBG:setTooltip(tr("Current: %d\nTarget: %d", LootAnalyser.goldHour, LootAnalyser.target))
 
 	if not updateScroll then
 		return
@@ -256,7 +256,7 @@ function LootAnalyser:updateWindow(updateScroll, ignoreVisible)
 				widget:setItemId(itemId)
 			end
 			widget:setItemCount(info.count)
-			widget:setTooltip(string.format("%s (Count: %s, Value: %dgp, Sum: %dgp)", string.capitalize(info.name), formatLargeNumber(info.count), info.basePrice, info.basePrice * info.count))
+			widget:setTooltip(tr("%s (Count: %s, Value: %dgp, Sum: %dgp)", string.capitalize(info.name), formatLargeNumber(info.count), info.basePrice, info.basePrice * info.count))
 			numOfItems = numOfItems + 1
 			if numOfItems == 4 then
 				numOfItems = 0
@@ -337,7 +337,7 @@ function LootAnalyser:updateBasicUI()
 		end
 
 		-- Update tooltip
-		contentsPanel.lootTargetBG:setTooltip(string.format("Current: %d\nTarget: %d", LootAnalyser.goldHour, LootAnalyser.target))
+		contentsPanel.lootTargetBG:setTooltip(tr("Current: %d\nTarget: %d", LootAnalyser.goldHour, LootAnalyser.target))
 	end
 end
 
@@ -504,7 +504,7 @@ end
 function LootAnalyser:openTargetConfig()
 	local window = configPopupWindow["lootButton"]
 	window:show()
-	window:setText('Set Loot Target')
+	window:setText(tr('Set Loot Target'))
 	window.contentPanel.text:setImageSource('/images/game/analyzer/labels/loot')
 
 	window.onEnter = function()

@@ -50,17 +50,17 @@ TaskBoardController.soulsealEntries       = {}
 TaskBoardController.soulsealSearchText    = ""
 TaskBoardController.soulsealCategoryIndex = 1
 TaskBoardController.soulsealSelectedIndex = 0
-TaskBoardController.soulsealSelectedName  = "No creature selected"
+TaskBoardController.soulsealSelectedName  = tr("No creature selected")
 TaskBoardController.soulsealSelectedRaceId= 0
 TaskBoardController.soulsealSelectedOutfit= nil
 TaskBoardController.soulsealSelectedPoints= "0"
 TaskBoardController.soulsealSelectedDone  = false
 TaskBoardController.soulsealSelectedCanFight = false
 TaskBoardController.soulsealSelectedCategoryLabel = ""
-TaskBoardController.soulsealSelectedHint  = "Select a creature from the list."
+TaskBoardController.soulsealSelectedHint  = tr("Select a creature from the list.")
 TaskBoardController.soulsealHasSelection  = false
 TaskBoardController.soulsealHasEntries    = false
-TaskBoardController.soulsealEmptyText     = "No Soulseal creatures available."
+TaskBoardController.soulsealEmptyText     = tr("No Soulseal creatures available.")
 TaskBoardController.soulsealTopSpacerPxA  = 0
 TaskBoardController.soulsealTopSpacerPxB  = 0
 TaskBoardController.soulsealTopSpacerPxC  = 0
@@ -297,7 +297,7 @@ function TaskBoardController:syncBountyDifficultySelect()
     end
 
     if optionText and combo.setCurrentOption then
-        combo:setCurrentOption(optionText, true)
+        combo:setCurrentOption(tr(optionText), true)
     end
 end
 

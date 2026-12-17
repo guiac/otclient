@@ -113,7 +113,7 @@ end
 
 local function getPageLabelHistory()
     local text = controllerShop.ui.transferHistory.lblPage:getText()
-    local currentPage, pageCount = text:match("Page (%d+)/(%d+)")
+    local currentPage, pageCount = text:match("(%d+)/(%d+)")
     return tonumber(currentPage), tonumber(pageCount)
 end
 
@@ -215,7 +215,7 @@ local function addDescriptionLine(container, lineText, color)
             iconWidget:setImageSource(STORE_ICON_PATH)
             iconWidget:setImageClip(info.clip)
         end
-        local tagText = (cap and info.text:format(cap)) or info.text
+        local tagText = info.text ~= "" and tr(info.text, cap) or ""
         local rest    = lineText:sub(tagEnd + 1):match("^%s*(.-)%s*$")
         textWidget:setMarginLeft(16)
         textWidget:setText(tagText ~= "" and (tagText .. " " .. rest) or rest)
@@ -289,7 +289,7 @@ local function fixServerNoSend0xF2()
     
             if transfer ~= transferBalance then
                 controllerShop.ui.lblCoins.lblTibiaTransfer:setText(
-                    string.format("(Including: %s", formatNumberWithCommas(transferBalance))
+                    tr("(Including: %s", formatNumberWithCommas(transferBalance))
                 )
             end
             local packet2 = GameStore.SendingPackets.S_CoinBalanceUpdating
@@ -441,7 +441,7 @@ local function createSubWidget(parent, subId, subButton)
     local subWidget = g_ui.createWidget("storeCategory", parent)
     subWidget:setId(subId)
     setImagenHttp(subWidget.Button.Icon, subButton.icon, true)
-    subWidget.Button.Title:setText(subButton.text)
+    subWidget.Button.Title:setText(tr(subButton.text))
     subWidget:setVisible(false)
     subWidget.open = subButton.open
     subWidget:setMarginLeft(15)
@@ -491,7 +491,7 @@ function controllerShop:onInit()
 
     for k, v in pairs({{'Most Popular Fist', 'MostPopularFist'}, {'Alphabetically', 'Alphabetically'},
                        {'Newest Fist', 'NewestFist'}}) do
-        controllerShop.ui.panelItem.comboBoxContainer.MostPopularFirst:addOption(v[1], v[2])
+        controllerShop.ui.panelItem.comboBoxContainer.MostPopularFirst:addOption(tr(v[1]), v[2])
     end
 
     controllerShop.ui.transferPoints.onClick = transferPoints
@@ -543,7 +543,7 @@ end
 function onParseStoreGetCoin(getTibiaCoins, getTransferableCoins)
     a0xF2 = false
     controllerShop.ui.lblCoins.lblTibiaCoins:setText(formatNumberWithCommas(getTibiaCoins))
-    controllerShop.ui.lblCoins.lblTibiaTransfer:setText(string.format("(Including: %s",
+    controllerShop.ui.lblCoins.lblTibiaTransfer:setText(tr("(Including: %s",
         formatNumberWithCommas(getTransferableCoins)))
 end
 
@@ -590,7 +590,7 @@ end
 function onParseStoreCreateProducts(storeProducts)
     local comboBox = controllerShop.ui.panelItem.comboBoxContainer.showAll
     comboBox:clearOptions()
-    comboBox:addOption("Disable", 0)
+    comboBox:addOption(tr("Disable"), 0)
 
     if #storeProducts.menuFilter > 0 then
         for k, t in pairs(storeProducts.menuFilter) do
@@ -711,10 +711,10 @@ function onParseStoreGetHistory(currentPage, pageCount, historyData)
     headerRow:setBackgroundColor("#363636")
     headerRow:setBorderColor("#00000077")
     headerRow:setBorderWidth(1)
-    headerRow.date:setText("Date")
-    headerRow.Balance:setText("Balance")
-    headerRow.Description:setText("Description")
-    controllerShop.ui.transferHistory.lblPage:setText(string.format("Page %d/%d", currentPage + 1, pageCount))
+    headerRow.date:setText(tr("Date"))
+    headerRow.Balance:setText(tr("Balance"))
+    headerRow.Description:setText(tr("Description"))
+    controllerShop.ui.transferHistory.lblPage:setText(tr("Page %d/%d", currentPage + 1, pageCount))
     for i, data in ipairs(historyData) do
         local row = g_ui.createWidget("historyData2", transferHistory)
         row.date:setText(convert_timestamp(data[1]))
@@ -797,7 +797,7 @@ function onParseStoreGetCategories(buttons)
                 setImagenHttp(widget.Button.Icon, "/13/" .. category.icons[1], true)
             end
 
-            widget.Button.Title:setText(category.name)
+            widget.Button.Title:setText(tr(category.name))
             widget.open = category.name
 
             if #category.subCategories > 0 then
@@ -1011,11 +1011,11 @@ function chooseOffert(self, focusedChild)
 
         local itemCount = (offer.count and offer.count > 0) and offer.count or 1
         if itemCount > 1 then
-            offerPanel:getChildById('btnBuy'):setText("Buy " .. itemCount .. "x")
+            offerPanel:getChildById('btnBuy'):setText(tr("Buy ") .. itemCount .. "x")
         end
 
         if product.configurable then
-            offerPanel:getChildById('btnBuy'):setText("Configurable")
+            offerPanel:getChildById('btnBuy'):setText(tr("Configurable"))
         end
 
         local isTransferable = offer.coinType == GameStore.CoinType.Transferable
@@ -1048,7 +1048,7 @@ function chooseOffert(self, focusedChild)
                 tooltipOverlay:setSize(btnBuy:getSize())
                 tooltipOverlay:setPosition(btnBuy:getPosition())
                 local reasonText = oldProtocol and offer.reasonIdDisable or reasonCategory[offer.reasonIdDisable + 1]
-                tooltipOverlay:parseColoreDisplayToolTip(string.format(
+                tooltipOverlay:parseColoreDisplayToolTip(tr(
                     "[color=#ff0000]The product is not available for this character:\n\n- %s[/color]",
                     reasonText
                 ))
@@ -1069,7 +1069,7 @@ function chooseOffert(self, focusedChild)
             end
 
             if product.name == "Hireling Apprentice" then
-                return displayErrorBox(controllerShop.ui:getText(), "not yet, UI missing")
+                return displayErrorBox(controllerShop.ui:getText(), tr("not yet, UI missing"))
             end
 
             local function acceptFunc()
@@ -1082,8 +1082,8 @@ function chooseOffert(self, focusedChild)
                     local closeWindow = function() destroyWindow(processingWindow) end
                     controllerShop.ui:hide()
                     processingWindow = displayGeneralBox(
-                        'Processing purchase.', 
-                        'Your purchase is being processed',
+                        tr('Processing purchase.'), 
+                        tr('Your purchase is being processed'),
                         {
                           { text = tr('ok'),  callback = closeWindow },
                           anchor = 50
@@ -1101,8 +1101,8 @@ function chooseOffert(self, focusedChild)
                 destroyWindow(acceptWindow)
             end
 
-            local coinType = isTransferable and "transferable coins" or "regular coins"
-            local confirmationMessage = string.format(
+            local coinType = isTransferable and tr("transferable coins") or tr("regular coins")
+            local confirmationMessage = tr(
                 'Do you want to buy the product "%s" for %d %s?', 
                 product.name, 
                 offer.price, 
@@ -1110,7 +1110,7 @@ function chooseOffert(self, focusedChild)
             )
 
             local itemCountConfirm = (offer.count and offer.count > 0) and offer.count or 1
-            local detailsMessage = string.format(
+            local detailsMessage = tr(
                 "%dx %s\nPrice: %d %s",
                 itemCountConfirm,
                 product.name,

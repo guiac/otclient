@@ -66,7 +66,7 @@ function showCharacter()
     if g_game.isOnline() then
         local player = g_game.getLocalPlayer()
         UI.CharacterBase:setText(player:getName())
-        UI.CharacterBase.InfoLabel:setText(string.format("Level: %d\n%s", player:getLevel(), player:getVocationNameByClientId()))
+        UI.CharacterBase.InfoLabel:setText(tr("Level: %d\n%s", player:getLevel(), tr(player:getVocationNameByClientId())))
         UI.CharacterBase.Outfit:setOutfit(player:getOutfit())
 
         UI.InfoBase.outfitPanel.Sprite:setOutfit(player:getOutfit())
@@ -374,9 +374,9 @@ end
 
 function Cyclopedia.loadCharacterAchievements()
     if not Cyclopedia.Character.Achievements.Loaded then
-        UI.CharacterAchievements.sort:addOption("Alphabetically", 1, true)
-        UI.CharacterAchievements.sort:addOption("By Grade", 2, true)
-        UI.CharacterAchievements.sort:addOption("By Unlock Date", 3, true)
+        UI.CharacterAchievements.sort:addOption(tr("Alphabetically"), 1, true)
+        UI.CharacterAchievements.sort:addOption(tr("By Grade"), 2, true)
+        UI.CharacterAchievements.sort:addOption(tr("By Unlock Date"), 3, true)
         Cyclopedia.achievementFilter(UI.CharacterAchievements.filters.accomplished)
         Cyclopedia.Character.Achievements.Loaded = true
     end
@@ -628,7 +628,7 @@ function Cyclopedia.loadCharacterCombatStats(data, mitigation, additionalSkillsA
             end
             widget.value:setText(resultado)
             if element  then
-                widget.name:setText(element.id)
+                widget.name:setText(tr(element.id))
             end
             widget:setMarginLeft(13)
         end
@@ -739,7 +739,7 @@ function Cyclopedia.loadCharacterCombatStats(data, mitigation, additionalSkillsA
             widget:setMarginLeft(0)
 
             local name = g_ui.createWidget("SkillNameLabel", widget)
-            name:setText(specialName[skillId])
+            name:setText(tr(specialName[skillId]))
             name:setColor("#C0C0C0")
 
             local value = g_ui.createWidget("SkillValueLabel", widget)
@@ -789,15 +789,15 @@ function Cyclopedia.loadCharacterGeneralStats(data, skills)
     local staminaBonusTime = string.format("%02d:%02d", math.floor(math.min(data.staminaMinutes, 180) / 60),
         math.min(data.staminaMinutes, 180) % 60)
     local storeExpBonusTime = format(data.XpBoostBonusRemainingTime)
-    local expGainRateTooltip = string.format(
+    local expGainRateTooltip = tr(
         "Your current XP gain rate amounts to %d%%.\nYour XP gain rate is calculated as follows:\n- Base XP gain rate: %d%%",
         expGainRate, data.baseExpGain)
 
     expGainRateTooltip = hasStoreExpBonus and expGainRateTooltip ..
-                             string.format("\n- XP boost: %d%% (%s h remaining).", data.XpBoostPercent,
+                             tr("\n- XP boost: %d%% (%s h remaining).", data.XpBoostPercent,
             storeExpBonusTime) or expGainRateTooltip
     expGainRateTooltip = hasStaminaBonus and expGainRateTooltip ..
-                             string.format("\n- Stamina bonus: x1.5 (%s h remaining).", staminaBonusTime) or
+                             tr("\n- Stamina bonus: x1.5 (%s h remaining).", staminaBonusTime) or
                              expGainRateTooltip
 
     UI.CharacterStats.expGainRate:setTooltip(expGainRateTooltip)
@@ -1052,7 +1052,7 @@ function Cyclopedia.configureCharacterCategories()
         local widget = g_ui.createWidget("CharacterCategoryItem", UI.OptionsBase)
         widget:setId(id)
         widget.Button.Icon:setIcon(button.icon)
-        widget.Button.Title:setText(button.text)
+        widget.Button.Title:setText(tr(button.text))
 
         if button.open ~= nil then
             widget.open = button.open
@@ -1072,7 +1072,7 @@ function Cyclopedia.configureCharacterCategories()
                 local subWidget = g_ui.createWidget("CharacterCategoryItem", widget)
                 subWidget:setId(subId)
                 subWidget.Button.Icon:setIcon(subButton.icon)
-                subWidget.Button.Title:setText(subButton.text)
+                subWidget.Button.Title:setText(tr(subButton.text))
                 subWidget:setVisible(false)
                 subWidget.open = subButton.open
 
@@ -1179,7 +1179,7 @@ function Cyclopedia.createCharacterDescription()
     local player = g_game.getLocalPlayer()
     local descriptions = {
         { Level = player:getLevel() },
-        { Vocation = player:getVocationNameByClientId() },
+        { Vocation = tr(player:getVocationNameByClientId()) },
         { loyaltyTitle = "?" },
         { Prey = "?" },
         { Outfit = "?" },
@@ -1189,7 +1189,7 @@ function Cyclopedia.createCharacterDescription()
     for _, description in ipairs(descriptions) do
         local widget = g_ui.createWidget("UIWidget", UI.InfoBase.DetailsBase.List)
         for key, value in pairs(description) do
-            widget:setText(key .. ": " .. value)
+            widget:setText(tr(key) .. ": " .. value)
             widget:setColor("#C0C0C0")
         end
         widget:setTextWrap(true)
@@ -1213,22 +1213,22 @@ end
 function Cyclopedia.loadCharacterBadges(showAccountInformation, playerOnline, playerPremium, loyaltyTitle, badgesVector)
     UI.CharacterStats.ListBadge:destroyChildren()
 
-    local playerOnlineStatus = "Offline"
+    local playerOnlineStatus = tr("Offline")
     local playerOnlineStatusColor = "#ff0000"
     if playerOnline == 1 then
-        playerOnlineStatus = "Online"
+        playerOnlineStatus = tr("Online")
         playerOnlineStatusColor = "#00ff00"
     end
 
-    local accountStatus = "Free"
+    local accountStatus = tr("Free")
     local accountStatusColor = "#ff0000"
     if playerPremium == 1 then
-        accountStatus = "Premium"
+        accountStatus = tr("Premium")
         accountStatusColor = "#00ff00"
     end
 
     if not loyaltyTitle or loyaltyTitle == "" then
-        loyaltyTitle = "None"
+        loyaltyTitle = tr("None")
     end
 
     Cyclopedia.setCharacterSkillValue("accountStatus", accountStatus, accountStatusColor)
@@ -1271,13 +1271,13 @@ function Cyclopedia.onParseCyclopediaStoreSummary(xpBoostTime, dailyRewardXpBoos
 
     UI.StoreSummary.ListBase.List.preyPanel.PermanentPreySlotsValue:setText(preySlotsUnlocked)
     UI.StoreSummary.ListBase.List.preyPanel.PreyWildcardsValue:setText(preyWildcards)
-    UI.StoreSummary.ListBase.List.taskBoard.permanentWeeklyTaskExpansionValue:setText(hasPermanentWeeklyTaskExpansion and "Yes" or "No")
+    UI.StoreSummary.ListBase.List.taskBoard.permanentWeeklyTaskExpansionValue:setText(hasPermanentWeeklyTaskExpansion and tr("Yes") or tr("No"))
     UI.StoreSummary.ListBase.List.dailyReward.InstantRewardAccessValue:setText(instantRewards)
 
     if hasCharmExpansion then
-        UI.StoreSummary.ListBase.List.CharmPanel.CharmExpansionValue:setText("Yes")
+        UI.StoreSummary.ListBase.List.CharmPanel.CharmExpansionValue:setText(tr("Yes"))
     else
-        UI.StoreSummary.ListBase.List.CharmPanel.CharmExpansionValue:setText("No")
+        UI.StoreSummary.ListBase.List.CharmPanel.CharmExpansionValue:setText(tr("No"))
     end
 
     UI.StoreSummary.ListBase.List.hirelings.PurchasedHirelingsValue:setText(hirelingsObtained)
@@ -1354,6 +1354,20 @@ local function getElementName(id)
     return elementNames[id] or "Unknown"
 end
 
+-- nome de atributo: "     from Range 2", "Damage Against Targets \nAbove 95% hit points"
+local function trStat(name)
+    local esp, texto = name:match("^(%s*)(.*)$")
+    local prefixo, valor, resto = "", texto:match("^([+-]?[%d%.]+[%%s]?) (.+)$")
+    if valor then
+        prefixo, texto = valor .. " ", resto
+    end
+    local base, numero = texto:match("^(.- )(%d+)$")
+    if base then
+        return esp .. prefixo .. tr(base) .. numero
+    end
+    return esp .. prefixo .. tr((texto:gsub("%%", "%%%%")))
+end
+
 -- Shared rendering function for Offence/Defence/Misc stat panels
 -- combatTable: the element-to-info mapping table (e.g. clientCombat or Cyclopedia.clientCombat)
 local function renderCharacterStat(stat, leftPanel, rightPanel, combatTable)
@@ -1369,14 +1383,14 @@ local function renderCharacterStat(stat, leftPanel, rightPanel, combatTable)
         elseif type(valueText) == "number" then
             valueText = tostring(valueText)
         end
-        widget:setText("   " .. valueText .. " " .. stat.name)
+        widget:setText("   " .. valueText .. " " .. trStat(stat.name))
         widget:setTextOffset("29 0")
         widget:setHeight(16)
         return widget
     else
         local widget = g_ui.createWidget("CharacterSkillBase", parent)
         local nameLabel = g_ui.createWidget("SkillNameLabel", widget)
-        nameLabel:setText(stat.name .. ":")
+        nameLabel:setText(trStat(stat.name) .. ":")
 
         if string.find(stat.name, "\n") then
             nameLabel:setTextWrap(true)
@@ -1480,28 +1494,28 @@ end
         -- Dynamic target-specific damage entries from the server
         if data.damageSpecificTargets and #data.damageSpecificTargets > 0 then
             for _, target in ipairs(data.damageSpecificTargets) do
-                table.insert(stats, {name = "against " .. (target.name or "Unknown"), value = target.value or 0, align = "center", percent = true, icon = false})
+                table.insert(stats, {name = tr("against %s", tr(target.name or "Unknown")), value = target.value or 0, align = "center", percent = true, icon = false})
             end
         end
 
         if data.extraDamageSkills and #data.extraDamageSkills > 0 then
             table.insert(stats, {name = "Auto-Attack Extra Damage", value = "", icon = false, percent = false})
             for _, skill in ipairs(data.extraDamageSkills) do
-                table.insert(stats, {name = "from " .. getHardcodedSkillName(skill.skillId), value = skill.valueA or 0, align = "center", percent = false, icon = false})
+                table.insert(stats, {name = tr("from %s", tr(getHardcodedSkillName(skill.skillId))), value = skill.valueA or 0, align = "center", percent = false, icon = false})
             end
         end
 
         if data.extraDamageSpells and #data.extraDamageSpells > 0 then
             table.insert(stats, {name = "Extra Spell Damage", value = "", icon = false, percent = false})
             for _, skill in ipairs(data.extraDamageSpells) do
-                table.insert(stats, {name = "from " .. getHardcodedSkillName(skill.skillId), value = skill.valueA or 0, align = "center", percent = false, icon = false})
+                table.insert(stats, {name = tr("from %s", tr(getHardcodedSkillName(skill.skillId))), value = skill.valueA or 0, align = "center", percent = false, icon = false})
             end
         end
 
         if data.extraHealingSpells and #data.extraHealingSpells > 0 then
             table.insert(stats, {name = "Extra Spell Healing", value = "", icon = false, percent = false})
             for _, skill in ipairs(data.extraHealingSpells) do
-                table.insert(stats, {name = "from " .. getHardcodedSkillName(skill.skillId), value = skill.valueA or 0, align = "center", percent = false, icon = false})
+                table.insert(stats, {name = tr("from %s", tr(getHardcodedSkillName(skill.skillId))), value = skill.valueA or 0, align = "center", percent = false, icon = false})
             end
         end
 
@@ -1519,7 +1533,7 @@ end
         if data.damageElements and #data.damageElements > 0 then
              for _, el in ipairs(data.damageElements) do
                  table.insert(stats, {
-                     name = "     from " .. getElementName(el.element),
+                     name = "     " .. tr("from %s", tr(getElementName(el.element))),
                      parent = "right",
                      value = el.value,
                      align = "center",
@@ -1544,7 +1558,7 @@ end
         if data.critDamageElements and #data.critDamageElements > 0 then
              for _, el in ipairs(data.critDamageElements) do
                  table.insert(stats, {
-                     name = "     from " .. getElementName(el.element),
+                     name = "     " .. tr("from %s", tr(getElementName(el.element))),
                      parent = "right",
                      value = el.value,
                      align = "center",
@@ -1601,7 +1615,7 @@ end
         if data.elementalPierce and #data.elementalPierce > 0 then
              for _, el in ipairs(data.elementalPierce) do
                  table.insert(stats, {
-                     name = "     from " .. getElementName(el.element),
+                     name = "     " .. tr("from %s", tr(getElementName(el.element))),
                      parent = "right",
                      value = el.value,
                      align = "center",
@@ -1737,7 +1751,7 @@ end
             table.insert(stats, {name = header, value = "", icon = false})
             for _, augment in ipairs(augments) do
                 local spell = Spells.getSpellDataById(augment.spellId)
-                local spellName = spell and spell.name or "Unknown Spell (" .. augment.spellId .. ")"
+                local spellName = spell and spell.name or tr("Unknown Spell (%s)", augment.spellId)
                 table.insert(stats, {name = "     " .. spellName, value = "", align = "center", icon = false})
                 
                 local typeInfo = augmentTypes[augment.type] or { name = "Augment Type " .. augment.type, percent = false, sign = "+" }
@@ -1772,7 +1786,7 @@ end
                 widget:setVirtual(true)
                 widget:setShowCount(false)
                 
-                local itemName = "unknown item"
+                local itemName = tr("unknown item")
                 local thing = g_things.getThingType(v.id, ThingCategoryItem)
                 if thing then
                     local marketData = thing:getMarketData()
@@ -1801,7 +1815,7 @@ end
                 widget:setShowCount(false)
                 widget.duration:setText(string.format("%dm%02d", v.duration / 60, v.duration % 60))
 
-                local itemName = "unknown item"
+                local itemName = tr("unknown item")
                 local thing = g_things.getThingType(v.id, ThingCategoryItem)
                 if thing then
                     local marketData = thing:getMarketData()

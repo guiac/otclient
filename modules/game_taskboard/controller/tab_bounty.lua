@@ -49,7 +49,7 @@ function TaskBoardController:onBountyServerData(header, monsters, talisman)
         local isActive = tonumber(m.isActive) == 1
         local isCompleted = tonumber(m.isCompleted) == 1
         local raceData = raceId > 0 and g_things.getRaceData(raceId) or nil
-        local name = raceData and raceData.name or 'Unknown'
+        local name = raceData and raceData.name or tr('Unknown')
         name = name:capitalize()
         if #name > 20 then
             name = name:sub(1, 20) .. '...'
@@ -87,9 +87,9 @@ function TaskBoardController:onBountyServerData(header, monsters, talisman)
             local isMaxed = rawNextValue == 0 and upgradeCost == 0
             table.insert(tals, {
                 icon = TALISMAN_ICONS[i],
-                title = TALISMAN_TITLES[i],
-                current = string.format('Current: %s%%', formatPercent(currentValue)),
-                buttonText = isMaxed and 'MAX' or string.format('Upgrade to %s%%', formatPercent(nextValue)),
+                title = tr(TALISMAN_TITLES[i]),
+                current = tr('Current: %s%%', formatPercent(currentValue)),
+                buttonText = isMaxed and 'MAX' or tr('Upgrade to %s%%', formatPercent(nextValue)),
                 cost = isMaxed and '-' or tostring(upgradeCost),
                 statType = i - 1,
                 isMaxed = isMaxed,

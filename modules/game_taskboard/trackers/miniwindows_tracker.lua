@@ -180,7 +180,7 @@ end
 
 function Tracker.Prey.timeleftTranslation(timeleft)
     if timeleft == 0 then
-        return "Free"
+        return tr("Free")
     end
     local hours = string.format('%02.f', math.floor(timeleft / 3600))
     local mins = string.format('%02.f', math.floor(timeleft / 60 - (hours * 60)))
@@ -224,7 +224,7 @@ function Tracker.Prey.updateWidget(slot, state, currentHolderOutfit, preySlot, s
     else
         trackerSlot.creature:hide()
         trackerSlot.noCreature:show()
-        trackerSlot.creatureName:setText("Inactive")
+        trackerSlot.creatureName:setText(tr("Inactive"))
         trackerSlot.time:setPercent(0)
         trackerSlot.preyAutoExtend:setImageSource(Tracker.Prey.getExtendIcon(preySlot.lockType))
         trackerSlot.preyType:setImageSource(Tracker.Prey.getSmallIconPath(preySlot.bonusType))
@@ -242,9 +242,9 @@ function Tracker.Prey.updateTimeLeft(slot, timeLeft)
     if not trackerSlot then
         return
     end
-    local tooltip = trackerSlot:getTooltip() or "Duration: \n"
-    local updated = string.gsub(tooltip, "[^\n]*Duration: [^\n]*\n?",
-        "Duration: " .. Tracker.Prey.timeleftTranslation(timeLeft) .. "\n")
+    local tooltip = trackerSlot:getTooltip() or tr("Duration: ") .. "\n"
+    local updated = string.gsub(tooltip, "[^\n]*" .. tr("Duration: ") .. "[^\n]*\n?",
+        tr("Duration: ") .. Tracker.Prey.timeleftTranslation(timeLeft) .. "\n")
     trackerSlot:setTooltip(updated)
     local percent = (timeLeft / (2 * 60 * 60)) * 100
     trackerSlot.time:setPercent(percent)
@@ -270,10 +270,10 @@ function Tracker.Bounty.setInactive()
     end
     slot.creature:hide()
     slot.noCreature:show()
-    slot.creatureName:setText("Inactive")
+    slot.creatureName:setText(tr("Inactive"))
     slot.time:setPercent(0)
     slot.time:setBackgroundColor("#555555")
-    slot:setTooltip("No active Bounty Task.\n\nClick to open the Bounty Task panel.")
+    slot:setTooltip(tr("No active Bounty Task.\n\nClick to open the Bounty Task panel."))
     slot.onClick = function()
         TaskBoardController:toggle()
     end
@@ -356,7 +356,7 @@ function Tracker.Weekly.setSlotInactive(index)
     slot.creature:hide()
     slot.anyCreatureIcon:hide()
     slot.noCreature:show()
-    slot.creatureName:setText("Inactive")
+    slot.creatureName:setText(tr("Inactive"))
     slot.time:setPercent(0)
     slot.time:setBackgroundColor("#555555")
     slot:setVisible(false)
@@ -371,7 +371,7 @@ function Tracker.Weekly.setSlotActive(index, raceId, name, outfit, currentKills,
         slot.creature:hide()
         slot.anyCreatureIcon:show()
         slot.noCreature:hide()
-        slot.creatureName:setText("Any Creature")
+        slot.creatureName:setText(tr("Any Creature"))
     else
         slot.creature:setOutfit(outfit)
         slot.creature:show()
@@ -399,7 +399,7 @@ function Tracker.Weekly.setSlotCompleted(index, raceId, name, outfit, currentKil
         slot.creature:hide()
         slot.anyCreatureIcon:show()
         slot.noCreature:hide()
-        slot.creatureName:setText("Any Creature")
+        slot.creatureName:setText(tr("Any Creature"))
     else
         slot.creature:setOutfit(outfit)
         slot.creature:show()
@@ -440,11 +440,11 @@ function Tracker.Weekly.loadFromServerData(monsters)
         local current = tonumber(m.current) or 0
         local total = tonumber(m.total) or 0
         local finished = (tonumber(m.state) or 0) == 1
-        local name = "Any Creature"
+        local name = tr("Any Creature")
         local outfit = {}
         if raceId > 0 then
             local rd = g_things.getRaceData(raceId)
-            name = rd and rd.name or 'Unknown'
+            name = rd and rd.name or tr('Unknown')
             name = name:capitalize()
             outfit = rd and rd.outfit or {}
         end

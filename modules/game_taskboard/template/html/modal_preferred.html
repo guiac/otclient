@@ -1,7 +1,7 @@
 <link href="template/css/modal_preferred.css" />
 
 <html>
-<window id="preferredWindow" class="prefWindow" placement="center" title="Preferred List" onescape="self:hidePreferred()">
+<window id="preferredWindow" class="prefWindow" placement="center" *title="tr('Preferred List')" onescape="self:hidePreferred()">
 
     <div class="prefBody">
 
@@ -30,14 +30,14 @@
         <div class="prefRightPanel" style="float:right;">
             <div class="slotsHeader">
                 <div class="slotsHeaderEntry" style="float:left; margin-left: 20px">
-                    <label class="slotsHeaderLabel">Preferred</label>
+                    <label class="slotsHeaderLabel">{{tr('Preferred')}}</label>
                     <img class="slotsHelpIcon" src="/images/skin/show-gui-help-grey"
-                        *tooltip="'Preferred creatures are 5x more likely to appear when rolling tasks.'" />
+                        *tooltip="tr('Preferred creatures are 5x more likely to appear when rolling tasks.')" />
                 </div>
                 <div class="slotsHeaderEntry" style="float:right; margin-right: -40px">
-                    <label class="slotsHeaderLabel">Unwanted</label>
+                    <label class="slotsHeaderLabel">{{tr('Unwanted')}}</label>
                     <img class="slotsHelpIcon" src="/images/skin/show-gui-help-grey"
-                        *tooltip="'Unwanted creatures will never appear when rolling tasks.'" />
+                        *tooltip="tr('Unwanted creatures will never appear when rolling tasks.')" />
                 </div>
             </div>
             <div class="slotsSep"></div>
@@ -49,8 +49,8 @@
                     <label class="slotLockedTitle">{{slot.slotTitle}}</label>
                     <div class="slotUnlockRow">
                         <button class="slotUnlockBtn" *visible="slot.canUnlock"
-                            onclick="self:buyPreferredSlot(slot.slotNum, slot.lockPrice)">Unlock</button>
-                        <button class="slotUnlockBtn" disabled="true" *visible="not slot.canUnlock">Unlock</button>
+                            onclick="self:buyPreferredSlot(slot.slotNum, slot.lockPrice)">{{tr('Unlock')}}</button>
+                        <button class="slotUnlockBtn" disabled="true" *visible="not slot.canUnlock">{{tr('Unlock')}}</button>
                         <div class="TaskBoardSmallResource slotUnlockCostBox">
                             <img class="slotCostIcon" src="/game_taskboard/assets/images/icon-currency-bountypoints" />
                             <label class="slotCostLabel">{{slot.lockPrice}}</label>

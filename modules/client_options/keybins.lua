@@ -174,8 +174,8 @@ function editKeybind(keybind)
     end
 
     keyEditWindow.info:setText(tr(
-        'Click \'Ok\' to assign the keybind. Click \'Clear\' to remove the keybind from \'%s: %s\'.', keybind.category,
-        keybind.action))
+        'Click \'Ok\' to assign the keybind. Click \'Clear\' to remove the keybind from \'%s: %s\'.', tr(keybind.category),
+        tr(keybind.action)))
     keyEditWindow.alone:setVisible(keybind.alone)
 
     connect(keyEditWindow, {
@@ -397,8 +397,8 @@ function preAddHotkey(action, data)
 end
 
 function addKeybind(category, action, primary, secondary)
-    local rawText = string.format('%s: %s', category, action)
-    local text = string.format('[color=#ffffff]%s:[/color] %s', category, action)
+    local rawText = string.format('%s: %s', tr(category), tr(action))
+    local text = string.format('[color=#ffffff]%s:[/color] %s', tr(category), tr(action))
     local tooltip = nil
 
     if rawText:len() > actionNameLimit then

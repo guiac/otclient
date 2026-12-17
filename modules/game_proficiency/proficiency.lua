@@ -840,8 +840,8 @@ function WeaponProficiency:onCloseWindow()
         hide()
     end
 
-    self.warningWindow = displayGeneralBox('Save?',
-        "You did not save the changes you have made to your perks.\n\nWould you like to save your perks?", {{
+    self.warningWindow = displayGeneralBox(tr('Save?'),
+        tr("You did not save the changes you have made to your perks.\n\nWould you like to save your perks?"), {{
             text = tr('Yes'),
             callback = yesButton
         }, {
@@ -906,7 +906,7 @@ function requestOpenWindow(redirectItem)
     show()
 
     if WeaponProficiency.optionFilter and category then
-        WeaponProficiency.optionFilter:setCurrentOption(category, true)
+        WeaponProficiency.optionFilter:setCurrentOption(tr(category), true)
         WeaponProficiency:refreshItemList()
     end
 
@@ -957,13 +957,13 @@ function createWindow()
     -- Setup category dropdown options
     if WeaponProficiency.optionFilter then
         WeaponProficiency.optionFilter:clearOptions()
-        WeaponProficiency.optionFilter:addOption("Weapons: All")
-        WeaponProficiency.optionFilter:addOption("Weapons: Swords")
-        WeaponProficiency.optionFilter:addOption("Weapons: Axes")
-        WeaponProficiency.optionFilter:addOption("Weapons: Clubs")
-        WeaponProficiency.optionFilter:addOption("Weapons: Distance")
-        WeaponProficiency.optionFilter:addOption("Weapons: Wands")
-        WeaponProficiency.optionFilter:addOption("Weapons: Fist")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: All"), "Weapons: All")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Swords"), "Weapons: Swords")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Axes"), "Weapons: Axes")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Clubs"), "Weapons: Clubs")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Distance"), "Weapons: Distance")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Wands"), "Weapons: Wands")
+        WeaponProficiency.optionFilter:addOption(tr("Weapons: Fist"), "Weapons: Fist")
         WeaponProficiency.optionFilter.onOptionChange = function(widget, option)
             WeaponProficiency:refreshItemList()
         end
@@ -1230,12 +1230,12 @@ function WeaponProficiency:updateExperienceProgress(currentExp, displayItem)
     experienceWidget:setText(string.format("%s / %s", comma_value(currentExp), comma_value(currentCeilExperience)))
 
     if masteryAchieved then
-        experienceLeftWidget:setText("Mastery achieved")
+        experienceLeftWidget:setText(tr("Mastery achieved"))
         if proficiencyIconTree then
             proficiencyIconTree:setImageSource('/images/game/topbar/icon-proficiencytree-on')
         end
     else
-        experienceLeftWidget:setText(string.format("%s XP for next level",
+        experienceLeftWidget:setText(tr("%s XP for next level",
             comma_value(currentCeilExperience - currentExp)))
         if proficiencyIconTree then
             proficiencyIconTree:setImageSource('/images/game/topbar/icon-proficiencytree-off')
@@ -1299,7 +1299,8 @@ function WeaponProficiency:refreshItemList()
     local currentCategory = MarketCategory.WeaponsAll
 
     if categoryDropdown then
-        local selectedText = categoryDropdown:getText()
+        local selected = categoryDropdown:getCurrentOption()
+        local selectedText = selected and selected.data or 'Weapons: All'
         currentCategory = WeaponStringToCategory[selectedText] or MarketCategory.WeaponsAll
     end
 
@@ -1452,7 +1453,7 @@ function WeaponProficiency:selectItem(itemId, marketItem)
     end
 
     if itemNameLabel and marketItem then
-        itemNameLabel:setText(marketItem.marketData.name or "Unknown Item")
+        itemNameLabel:setText(marketItem.marketData.name or tr("Unknown Item"))
     end
 
     -- Set item using setItem method
@@ -2193,7 +2194,8 @@ function WeaponProficiency:onItemBoxClick(widget)
     local currentCategory = MarketCategory.WeaponsAll
 
     if categoryDropdown then
-        local selectedText = categoryDropdown:getText()
+        local selected = categoryDropdown:getCurrentOption()
+        local selectedText = selected and selected.data or 'Weapons: All'
         currentCategory = WeaponStringToCategory[selectedText] or MarketCategory.WeaponsAll
     end
 

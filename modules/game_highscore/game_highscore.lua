@@ -31,18 +31,18 @@ local function getMinutesDifference(t1, t2)
     local diffInHours = diffInMinutes / 60
 
     if diffInHours >= 1 then
-        return string.format("Last Update: %.0f Hrs Ago", diffInHours)
+        return tr("Last Update: %.0f Hrs Ago", diffInHours)
     elseif diffInMinutes >= 1 then
-        return string.format("Last Update: %.0f minutes Ago", diffInMinutes)
+        return tr("Last Update: %.0f minutes Ago", diffInMinutes)
     else
-        return string.format("Last Update: %.0f Second Ago", math.abs(diffInSeconds))
+        return tr("Last Update: %.0f Second Ago", math.abs(diffInSeconds))
     end
 end
 
 local function getCategory(arg)
     if type(arg) == "string" then
         for i, cat in ipairs(Category) do
-            if cat[2] == arg then
+            if tr(cat[2]) == arg then
                 return cat[1]
             end
         end
@@ -56,13 +56,13 @@ local function getVocation(arg)
     elseif type(arg) == "string" then
         -- First, search in vocationArray which comes from server
         for _, voc in ipairs(vocationArray) do
-            if voc[2] == arg then
+            if tr(voc[2]) == arg then
                 return voc[1]
             end
         end
         -- If not found in vocationArray, search in vocationNamesByClientId
         for id, name in pairs(vocationNamesByClientId) do
-            if name == arg then
+            if tr(name) == arg then
                 return id
             end
         end
@@ -105,7 +105,7 @@ function onProcessHighscores(serverName, world, worldType, battlEye, vocations, 
         worldTypeRadioGroup = UIRadioGroup.create()
         for _, temp in ipairs(tempFixworldType) do
             local label = g_ui.createWidget("WorldType", uiFilters.PanelWorld)
-            label.text:setText(temp[2])
+            label.text:setText(tr(temp[2]))
             worldTypeRadioGroup:addWidget(label.enabled)
         end
         uiFilters.PanelWorld.isFilled = true
@@ -119,10 +119,10 @@ function onProcessHighscores(serverName, world, worldType, battlEye, vocations, 
     for _, filter in ipairs(filterData) do
         if not filter.box.isFilled then
             if filter.label then
-                filter.box:addOption(filter.label)
+                filter.box:addOption(tr(filter.label))
             end
             for _, item in ipairs(filter.data) do
-                filter.box:addOption(item[2])
+                filter.box:addOption(tr(item[2]))
             end
             filter.box.isFilled = true
         end
@@ -218,7 +218,7 @@ function createHighscores(list)
         row:setBackgroundColor(index % 2 == 0 and "#ffffff12" or "#00000012")
         row.rank:setText(entry[1] .. ".")
         row.name:setText(entry[2])
-        row.voc:setText(entry[4] == 0 and "None" or getVocation(entry[4]))
+        row.voc:setText(tr(entry[4] == 0 and "None" or getVocation(entry[4])))
         row.world:setText(entry[5])
         row.level:setText(entry[6])
         row.points:setText(comma_value(entry[8]))

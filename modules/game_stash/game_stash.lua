@@ -201,14 +201,14 @@ local function applyFilters(searchText)
     local categoryTarget = nil
     local imbuementOnly = false
     if stashFilter then
-        local opt = stashFilter.text
+        local opt = stashFilter.data
         if opt == "Show Imbuement Items" then
             imbuementOnly = true
         else
             categoryTarget = opt:sub(6)
         end
     end
-    local sellerTarget = sellerFilter and sellerFilter.text:sub(9):lower() or nil
+    local sellerTarget = sellerFilter and sellerFilter.data:sub(9):lower() or nil
     table.clear(filteredList)
     for _, entry in pairs(stashCache) do
         local meta = entry.meta
@@ -345,7 +345,7 @@ local function createItemBox(entry)
     itemWidget:setItemId(entry.itemId)
     itemWidget:setDisplayCount(entry.amount)
     ItemsDatabase.setRarityItem(itemWidget, entry.itemId)
-    itemBox:setTooltip(#meta.name > 0 and string.format("Name: %s \nCount: %d", meta.name, entry.amount) or "Loading...")
+    itemBox:setTooltip(#meta.name > 0 and tr("Name: %s \nCount: %d", meta.name, entry.amount) or tr("Loading..."))
 end
 
 local function refreshRenderedItems()
@@ -552,16 +552,16 @@ local function ensureWindow()
     W.panels.items.onScrollChange = onItemsPanelScroll
     local oldSuppress = suppressRenderEvents
     suppressRenderEvents = true
-    W.combos.stash:addOption("Show All")
-    W.combos.stash:setCurrentOption("Show All", true)
+    W.combos.stash:addOption(tr("Show All"))
+    W.combos.stash:setCurrentOption(tr("Show All"), true)
     for _, name in ipairs(sellers) do
-        W.combos.seller:addOption(name)
+        W.combos.seller:addOption((name:gsub("^Sell to ", tr("Sell to ")):gsub("^No Trader Selected$", tr("No Trader Selected"))), name)
     end
-    W.combos.seller:setCurrentOption("No Trader Selected", true)
+    W.combos.seller:setCurrentOption(tr("No Trader Selected"), true)
     for _, name in ipairs(sortOrder) do
-        W.combos.sort:addOption(name)
+        W.combos.sort:addOption(tr(name))
     end
-    W.combos.sort:setCurrentOption(sortOrder[1], true)
+    W.combos.sort:setCurrentOption(tr(sortOrder[1]), true)
     suppressRenderEvents = oldSuppress
     recomputeViewport()
     return true
@@ -599,16 +599,16 @@ local function onSupplyStashEnter(payload)
     local oldSuppress = suppressRenderEvents
     suppressRenderEvents = true
     W.combos.stash:clearOptions()
-    W.combos.stash:addOption("Show All")
+    W.combos.stash:addOption(tr("Show All"))
     for catName in pairs(categorySet) do
         table.insert(categoryList, catName)
     end
     table.sort(categoryList)
     table.insert(categoryList, "Imbuement Items")
     for _, catName in ipairs(categoryList) do
-        W.combos.stash:addOption("Show " .. catName)
+        W.combos.stash:addOption(tr("Show ") .. tr(catName), "Show " .. catName)
     end
-    W.combos.stash:setCurrentOption("Show All", true)
+    W.combos.stash:setCurrentOption(tr("Show All"), true)
     suppressRenderEvents = oldSuppress
     renderItems("data")
 end

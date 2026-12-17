@@ -1,7 +1,7 @@
 <link href="template/css/modal_soulseal.css" />
 
 <html>
-<window id="soulsealWindow" class="soulsealWindow" placement="center" title="Soulseals" onescape="self:hideSoulseal()">
+<window id="soulsealWindow" class="soulsealWindow" placement="center" *title="tr('Soulseals')" onescape="self:hideSoulseal()">
 
     <div class="soulsealBody">
         <div class="soulsealMainPanel">
@@ -26,9 +26,9 @@
 
             <div class="soulsealListFrame">
                 <div class="soulsealListHeaderRow">
-                    <label class="soulsealListHeaderLeft">Creatures</label>
-                    <label class="soulsealListHeaderCategory">Difficulty</label>
-                    <label class="soulsealListHeaderRight">Soulseals</label>
+                    <label class="soulsealListHeaderLeft">{{tr('Creatures')}}</label>
+                    <label class="soulsealListHeaderCategory">{{tr('Difficulty')}}</label>
+                    <label class="soulsealListHeaderRight">{{tr('Soulseals')}}</label>
                     <div class="soulsealHeaderSep VerticalSeparator"></div>
                 </div>
                 <div id="soulsealListScroll" class="soulsealListScroll UIScrollArea" layout="type: verticalBox">
@@ -67,7 +67,7 @@
                     <label class="soulsealSelectedName" *visible="self.soulsealHasSelection">{{self.soulsealSelectedName}}</label>
                     <label class="soulsealSelectedCategory" *visible="self.soulsealHasSelection">{{self.soulsealSelectedCategoryLabel}}</label>
                     <button class="soulsealFightBtn" *enabled="self.soulsealSelectedCanFight"
-                        onclick="self:fightSoulseal()">Fight</button>
+                        onclick="self:fightSoulseal()">{{tr('Fight')}}</button>
                     <div class="soulsealCostPanel">
                         <img class="soulsealBalanceIcon" src="/game_taskboard/assets/images/icon-currency-soulseals" />
                         <label class="soulsealBalanceLabel">{{self.soulsealSelectedPoints}}</label>

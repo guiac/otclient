@@ -61,6 +61,18 @@ local function updateCachedSlot(slotNum, key, value)
 end
 
 -- Modal open / close
+-- a busca do HTML tem o placeholder no CSS, fora do tr(): põe o da língua escolhida
+local function placeholderDaBusca(modal)
+    if not modal or not modal.ui then
+        return
+    end
+    for _, w in ipairs(modal.ui:recursiveGetChildren()) do
+        if w:getClassName() == 'UITextEdit' then
+            w:mergeStyle({ placeholder = tr('Type to search') })
+        end
+    end
+end
+
 function TaskBoardController:showPreferred()
     if self.preferredModal then
         return
@@ -69,6 +81,7 @@ function TaskBoardController:showPreferred()
     self.preferredModal = self:openModal('template/html/modal_preferred.html', {
         mode = 'html'
     })
+    placeholderDaBusca(self.preferredModal)
     addEvent(function()
         if not self.preferredModal or not self.preferredModal.ui then
             return
@@ -154,17 +167,17 @@ function TaskBoardController:rebuildPreferredSlots()
         local prefName, prefOutfit, unwName, unwOutfit
         if preferredId > 0 then
             local rd = g_things.getRaceData(preferredId)
-            prefName = rd and rd.name and rd.name:capitalize() or 'Unknown'
+            prefName = rd and rd.name and rd.name:capitalize() or tr('Unknown')
             prefOutfit = rd and rd.outfit or nil
         else
-            prefName = 'Empty'
+            prefName = tr('Empty')
         end
         if unwantedId > 0 then
             local rd = g_things.getRaceData(unwantedId)
-            unwName = rd and rd.name and rd.name:capitalize() or 'Unknown'
+            unwName = rd and rd.name and rd.name:capitalize() or tr('Unknown')
             unwOutfit = rd and rd.outfit or nil
         else
-            unwName = 'Empty'
+            unwName = tr('Empty')
         end
 
         local hasPreferred = preferredId > 0
@@ -173,7 +186,7 @@ function TaskBoardController:rebuildPreferredSlots()
 
         table.insert(result, {
             slotNum = slotNum,
-            slotTitle = slotNum == 1 and 'Main Slot' or 'Additional Slots',
+            slotTitle = slotNum == 1 and tr('Main Slot') or tr('Additional Slots'),
             unlocked = unlocked and 1 or 0,
             locked = unlocked and 0 or 1,
             lockPrice = lockPrice,
@@ -193,8 +206,8 @@ function TaskBoardController:rebuildPreferredSlots()
             showUnwantedAssign = hasUnwanted and 0 or 1,
             showUnwantedClear = hasUnwanted and 1 or 0,
             actionCost = actionCost,
-            preferredButtonText = hasPreferred and 'Clear' or 'Assign',
-            unwantedButtonText = hasUnwanted and 'Clear' or 'Assign',
+            preferredButtonText = hasPreferred and tr('Clear') or tr('Assign'),
+            unwantedButtonText = hasUnwanted and tr('Clear') or tr('Assign'),
             preferredAction = hasPreferred and 'clearPreferred' or 'assignPreferred',
             unwantedAction = hasUnwanted and 'clearUnwanted' or 'assignUnwanted',
             canPreferredAct = hasPreferred or canAssign,
@@ -461,7 +474,7 @@ function TaskBoardController:rebuildAvailableMonsters()
     for _, raceId in ipairs(cachedAllRaceIds) do
         if not usedIds[raceId] then
             local rd = g_things.getRaceData(raceId)
-            local name = rd and rd.name or 'Unknown'
+            local name = rd and rd.name or tr('Unknown')
             name = name:capitalize()
             if filter == '' or name:lower():find(filter, 1, true) then
                 table.insert(sorted, {

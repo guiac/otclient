@@ -78,7 +78,7 @@ UIWidget
 
   Button
     !text: tr('Reset')
-    width: 64
+    width: 110
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     @onClick: modules.game_notifications.resetValues()

@@ -1152,7 +1152,7 @@ UIWidget
       CheckBoxCircle
         id: all
         width: 85
-        text: All
+        !text: tr('All')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: parent.top
@@ -1163,7 +1163,7 @@ UIWidget
       CheckBoxCircle
         id: locked
         width: 85
-        text: Locked
+        !text: tr('Locked')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: all.bottom
@@ -1173,7 +1173,7 @@ UIWidget
       CheckBoxCircle
         id: accomplished
         width: 100
-        text: Accomplished
+        !text: tr('Accomplished')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: locked.bottom
@@ -1374,7 +1374,7 @@ UIWidget
       CheckBoxCircle
         id: inventory
         width: 85
-        text: Inventory
+        !text: tr('Inventory')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: parent.top
@@ -1385,7 +1385,7 @@ UIWidget
       CheckBoxCircle
         id: depot
         width: 85
-        text: Depot
+        !text: tr('Depot')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: inventory.top
@@ -1395,7 +1395,7 @@ UIWidget
       CheckBoxCircle
         id: stash
         width: 100
-        text: Supply Stash
+        !text: tr('Supply Stash')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: depot.bottom
@@ -1405,7 +1405,7 @@ UIWidget
       CheckBoxCircle
         id: inbox
         width: 100
-        text: Inbox
+        !text: tr('Inbox')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: depot.top
@@ -1415,7 +1415,7 @@ UIWidget
       CheckBoxCircle
         id: store
         width: 100
-        text: Store Inbox
+        !text: tr('Store Inbox')
         color: #C0C0C0
         text-offset: 15 0
         anchors.top: inbox.bottom
@@ -1431,7 +1431,7 @@ UIWidget
         padding-top: 2
         padding-right: 15
         padding-bottom: 0
-        placeholder: Type to search
+        !placeholder: tr('Type to search')
         placeholder-color: #6E706F
         @onTextChange: modules.game_cyclopedia.Cyclopedia.characterItemsSearch(self:getText())
     UIWidget
@@ -1446,7 +1446,7 @@ UIWidget
       CheckBoxCircle
         id: list
         width: 85
-        text: show as list
+        !text: tr('show as list')
         color: #C0C0C0
         text-offset: 15 0
         anchors.centerIn: parent
@@ -1455,7 +1455,7 @@ UIWidget
       CheckBoxCircle
         id: grid
         width: 100
-        text: show as grid
+        !text: tr('show as grid')
         color: #C0C0C0
         text-offset: 15 0
         anchors.verticalCenter: parent.verticalCenter
@@ -1481,7 +1481,7 @@ UIWidget
       CheckBoxCircle
         id: outfits
         width: 85
-        text: Outfits
+        !text: tr('Outfits')
         color: #C0C0C0
         text-offset: 15 0
         anchors.verticalCenter: parent.verticalCenter
@@ -1491,7 +1491,7 @@ UIWidget
       CheckBoxCircle
         id: mounts
         width: 85
-        text: Mounts
+        !text: tr('Mounts')
         color: #C0C0C0
         text-offset: 15 0
         anchors.verticalCenter: parent.verticalCenter
@@ -1500,7 +1500,7 @@ UIWidget
       CheckBoxCircle
         id: familiars
         width: 85
-        text: Familiars
+        !text: tr('Familiars')
         color: #C0C0C0
         text-offset: 15 0
         anchors.verticalCenter: parent.verticalCenter
@@ -1577,7 +1577,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: XP Boosts
+          !text: tr('XP Boosts')
 
           Label
             id: RemainingStoreXPBoostTime
@@ -1586,7 +1586,7 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Remaining Store XP Boost Time:
+            !text: tr('Remaining Store XP Boost Time:')
 
           Label
             id: RemainingStoreXPBoostTimeValue
@@ -1603,7 +1603,7 @@ UIWidget
             anchors.top: RemainingStoreXPBoostTime.bottom
             anchors.left: RemainingStoreXPBoostTime.left
             margin-top: 2
-            text: Remaining Daily Reward XP Boost Time:
+            !text: tr('Remaining Daily Reward XP Boost Time:')
 
           Label
             id: RemainingDailyRewardXPBoostTimeValue
@@ -1621,7 +1621,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: Blessings
+          !text: tr('Blessings')
           size: 225 135
 
           Label
@@ -1631,7 +1631,7 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Available Blessings:
+            !text: tr('Available Blessings:')
 
           Panel
             id: PurchasedHouseItems
@@ -1654,7 +1654,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: Prey
+          !text: tr('Prey')
 
           Label
             id: PermanentPreySlots
@@ -1663,7 +1663,7 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Permanent Prey Slots:
+            !text: tr('Permanent Prey Slots:')
 
           Label
             id: PermanentPreySlotsValue
@@ -1680,7 +1680,7 @@ UIWidget
             anchors.top: PermanentPreySlots.bottom
             anchors.left: parent.left
             margin-top: 2
-            text: Prey Wildcards:
+            !text: tr('Prey Wildcards:')
 
           Label
             id: PreyWildcardsValue
@@ -1699,7 +1699,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: Task Board
+          !text: tr('Task Board')
 
           Label
             id: permanentWeeklyTaskExpansion
@@ -1707,14 +1707,14 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Permanent Weekly Task Expansion:
+            !text: tr('Permanent Weekly Task Expansion:')
 
           Label
             id: permanentWeeklyTaskExpansionValue
             anchors.top: parent.top
             anchors.left: parent.right
             margin-left: -30
-            text: No
+            !text: tr('No')
 
         MiniPanel
           id: dailyReward
@@ -1725,7 +1725,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: Daily Reward
+          !text: tr('Daily Reward')
 
           Label
             id: InstantRewardAccess
@@ -1734,7 +1734,7 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Instant Reward Access:
+            !text: tr('Instant Reward Access:')
 
           Label
             id: InstantRewardAccessValue
@@ -1752,7 +1752,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: Charm
+          !text: tr('Charm')
 
           Label
             id: CharmExpansion
@@ -1761,14 +1761,14 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Charm Expansion:
+            !text: tr('Charm Expansion:')
 
           Label
             id: CharmExpansionValue
             anchors.top: parent.top
             anchors.left: parent.right
             margin-left: -30
-            text: Nooooo
+            !text: tr('Nooooo')
 
         MiniPanel
           id: hirelings
@@ -1779,7 +1779,7 @@ UIWidget
           padding-bottom: 5
           margin: 5
           margin-bottom: 1
-          text: hirelings
+          !text: tr('hirelings')
 
           Label
             id: PurchasedHireLings
@@ -1788,7 +1788,7 @@ UIWidget
             anchors.top: parent.top
             anchors.left: parent.left
             margin-top: 2
-            text: Purchased Hirelngs:
+            !text: tr('Purchased Hirelngs:')
 
           Label
             id: PurchasedHirelingsValue
@@ -1805,7 +1805,7 @@ UIWidget
             anchors.top: PurchasedHireLings.bottom
             anchors.left: parent.left
             margin-top: 2
-            text: hireling jobs:
+            !text: tr('hireling jobs:')
 
           Label
             id: hirelingOutfits
@@ -1814,7 +1814,7 @@ UIWidget
             anchors.top: prev.bottom
             anchors.left: parent.left
             margin-top: 2
-            text: hirelingOutfits:
+            !text: tr('hirelingOutfits:')
 
         MiniPanel
           id: houseItems
@@ -1826,7 +1826,7 @@ UIWidget
           margin: 5
           margin-bottom: 1
           size: 530 407
-          text: Purchased House Items
+          !text: tr('Purchased House Items')
 
           Panel
             id: PurchasedHouseItems

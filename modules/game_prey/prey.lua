@@ -43,17 +43,17 @@ local refreshRerollButtonState
 
 function bonusDescription(bonusType, bonusValue, bonusGrade)
     if bonusType == PREY_BONUS_DAMAGE_BOOST then
-        return 'Damage bonus (' .. bonusGrade .. '/10)'
+        return tr('Damage bonus (') .. bonusGrade .. '/10)'
     elseif bonusType == PREY_BONUS_DAMAGE_REDUCTION then
-        return 'Damage reduction bonus (' .. bonusGrade .. '/10)'
+        return tr('Damage reduction bonus (') .. bonusGrade .. '/10)'
     elseif bonusType == PREY_BONUS_XP_BONUS then
-        return 'XP bonus (' .. bonusGrade .. '/10)'
+        return tr('XP bonus (') .. bonusGrade .. '/10)'
     elseif bonusType == PREY_BONUS_IMPROVED_LOOT then
-        return 'Loot bonus (' .. bonusGrade .. '/10)'
+        return tr('Loot bonus (') .. bonusGrade .. '/10)'
     else
-        return 'Unknown bonus'
+        return tr('Unknown bonus')
     end
-    return 'Unknown bonus'
+    return tr('Unknown bonus')
 end
 
 function timeleftTranslation(timeleft, forPreyTimeleft) -- in seconds
@@ -112,10 +112,10 @@ function init()
     -- Set up the miniwindow title and icon
     local titleWidget = preyTracker:getChildById('miniwindowTitle')
     if titleWidget then
-        titleWidget:setText('Prey')
+        titleWidget:setText(tr('Prey'))
     else
         -- Fallback to old method if miniwindowTitle doesn't exist
-        preyTracker:setText('Prey')
+        preyTracker:setText(tr('Prey'))
     end
 
     local iconWidget = preyTracker:getChildById('miniwindowIcon')
@@ -144,29 +144,29 @@ end
 local pickSpecificPreyBonusBySlot = {}
 
 local pickSpecificPreyDescriptionDefault =
-'If you like to select another prey creature, click here to choose from all available creatures.\nThe newly selected prey will be active for 2 hours hunting time again.\nYour current bonus will not be affected.'
+tr('If you like to select another prey creature, click here to choose from all available creatures.\nThe newly selected prey will be active for 2 hours hunting time again.\nYour current bonus will not be affected.')
 local pickSpecificPreyDescriptionTemplate =
 'If you like to select another prey creature, click here to choose from all available creatures.\nThe newly selected prey will be active for 2 hours hunting time again.\nYour current bonus +%s%% %s will not be affected.'
 
 local descriptionTable = {
     ['shopPermButton'] =
-    'Go to the Store to purchase the Permanent Prey Slot. Once you have completed the purchase, you can activate a prey here, no matter if your character is on a free or a Premium account.',
-    ['shopTempButton'] = 'You can activate this prey whenever your account has Premium Status.',
+    tr('Go to the Store to purchase the Permanent Prey Slot. Once you have completed the purchase, you can activate a prey here, no matter if your character is on a free or a Premium account.'),
+    ['shopTempButton'] = tr('You can activate this prey whenever your account has Premium Status.'),
     ['preyWindow'] = '',
     ['noBonusIcon'] =
-    'This prey is not available for your character yet.\nCheck the large blue button(s) to learn how to unlock this prey slot',
+    tr('This prey is not available for your character yet.\nCheck the large blue button(s) to learn how to unlock this prey slot'),
     ['selectPrey'] =
-    'Click here to get a bonus with a higher value. The bonus for your prey will be selected randomly from one of the following: damage boost, damage reduction, bonus XP, improved loot. Your prey will be active for 2 hours hunting time again. Your prey creature will stay the same.',
+    tr('Click here to get a bonus with a higher value. The bonus for your prey will be selected randomly from one of the following: damage boost, damage reduction, bonus XP, improved loot. Your prey will be active for 2 hours hunting time again. Your prey creature will stay the same.'),
     ['pickSpecificPrey'] = pickSpecificPreyDescriptionDefault,
     ['rerollButton'] =
-    'If you like to select another prey crature, click here to get a new list with 9 creatures to choose from.\nThe newly selected prey will be active for 2 hours hunting time again.',
-    ['preyCandidate'] = 'Select a new prey creature for the next 2 hours hunting time.',
+    tr('If you like to select another prey crature, click here to get a new list with 9 creatures to choose from.\nThe newly selected prey will be active for 2 hours hunting time again.'),
+    ['preyCandidate'] = tr('Select a new prey creature for the next 2 hours hunting time.'),
     ['choosePreyButton'] =
-    'Click on this button to confirm selected monsters as your prey creature for the next 2 hours hunting time.',
+    tr('Click on this button to confirm selected monsters as your prey creature for the next 2 hours hunting time.'),
     ['automaticBonusReroll'] =
-    'Do you want to enable the Automatic Bonus Reroll?\nEach time the Automatic Bonus Reroll is triggered, 1 of your Prey Wildcards will be consumed.',
+    tr('Do you want to enable the Automatic Bonus Reroll?\nEach time the Automatic Bonus Reroll is triggered, 1 of your Prey Wildcards will be consumed.'),
     ['preyLock'] =
-    'Do you want to enable the Lock Prey?\nEach time the Lock Prey is triggered, 5 of your Prey Wildcards will be consumed.'
+    tr('Do you want to enable the Lock Prey?\nEach time the Lock Prey is triggered, 5 of your Prey Wildcards will be consumed.')
 }
 
 local function getSlotIndexFromWidget(widget)
@@ -499,7 +499,7 @@ function onPreyRerollPrice(price)
                 if state and state.reroll and state.reroll.price and state.reroll.button then
                     local priceWidget = state.reroll.price.text
                     local progressBar = state.reroll.button.time
-                    if progressBar:getText() ~= 'Free' then
+                    if progressBar:getText() ~= tr('Free') then
                         priceWidget:setText(comma_value(rerollPrice))
                     else
                         priceWidget:setText('0')
@@ -530,7 +530,7 @@ function setTimeUntilFreeReroll(slot, timeUntilFreeReroll) -- minutes
             if timeUntilFreeReroll > 0 then
                 price:setText(comma_value(rerollPrice))
             else
-                price:setText('Free')
+                price:setText(tr('Free'))
             end
         end
     end
@@ -553,7 +553,7 @@ function onPreyLocked(slot, unlockState, timeUntilFreeReroll, wildcards)
     if not prey then
         return
     end
-    prey.title:setText('Locked')
+    prey.title:setText(tr('Locked'))
     prey.inactive:hide()
     prey.active:hide()
     prey.locked:show()
@@ -565,11 +565,11 @@ function onPreyInactive(slot, timeUntilFreeReroll, wildcards)
     if tracker then
         tracker.creature:hide()
         tracker.noCreature:show()
-        tracker.creatureName:setText('Inactive')
+        tracker.creatureName:setText(tr('Inactive'))
         tracker.time:setPercent(0)
         tracker.preyType:setImageSource('/images/game/prey/prey_no_bonus')
         for i, element in pairs({ tracker.creatureName, tracker.creature, tracker.preyType, tracker.time }) do
-            element:setTooltip('Inactive Prey. \n\nClick in this window to open the prey dialog.')
+            element:setTooltip(tr('Inactive Prey. \n\nClick in this window to open the prey dialog.'))
             element.onClick = function()
                 show()
             end
@@ -648,25 +648,25 @@ end
 
 function getBonusDescription(bonusType)
     if bonusType == PREY_BONUS_DAMAGE_BOOST then
-        return 'Damage Boost'
+        return tr('Damage Boost')
     elseif bonusType == PREY_BONUS_DAMAGE_REDUCTION then
-        return 'Damage Reduction'
+        return tr('Damage Reduction')
     elseif bonusType == PREY_BONUS_XP_BONUS then
-        return 'XP Bonus'
+        return tr('XP Bonus')
     elseif bonusType == PREY_BONUS_IMPROVED_LOOT then
-        return 'Improved Loot'
+        return tr('Improved Loot')
     end
 end
 
 function getTooltipBonusDescription(bonusType, bonusValue)
     if bonusType == PREY_BONUS_DAMAGE_BOOST then
-        return 'You deal +' .. bonusValue .. '% extra damage against your prey creature.'
+        return tr('You deal +%s%% extra damage against your prey creature.', bonusValue)
     elseif bonusType == PREY_BONUS_DAMAGE_REDUCTION then
-        return 'You take ' .. bonusValue .. '% less damage from your prey creature.'
+        return tr('You take %s%% less damage from your prey creature.', bonusValue)
     elseif bonusType == PREY_BONUS_XP_BONUS then
-        return 'Killing your prey creature rewards +' .. bonusValue .. '% extra XP.'
+        return tr('Killing your prey creature rewards +%s%% extra XP.', bonusValue)
     elseif bonusType == PREY_BONUS_IMPROVED_LOOT then
-        return 'Your creature has a +' .. bonusValue .. '% chance to drop additional loot.'
+        return tr('Your creature has a +%s%% chance to drop additional loot.', bonusValue)
     end
 end
 
@@ -801,14 +801,14 @@ local function showPreyConfirmationWindow(title, description, confirmAction)
 end
 
 local function showPreyWildcardConfirmation(description, confirmAction)
-    showPreyConfirmationWindow('Confirmation of Using Prey Wildcards', description, confirmAction)
+    showPreyConfirmationWindow(tr('Confirmation of Using Prey Wildcards'), description, confirmAction)
 end
 
 local function showPickSpecificPreyConfirmation(slot, wildcardCount)
-    local description = tr(string.format(
+    local description = tr(
         'Are you sure you want to use 5 of your remaining %s Prey Wildcards?',
         tostring(wildcardCount)
-    ))
+    )
 
     showPreyWildcardConfirmation(description, function()
         g_game.preyAction(slot, PREY_ACTION_REQUEST_ALL_MONSTERS, 0)
@@ -816,10 +816,10 @@ local function showPickSpecificPreyConfirmation(slot, wildcardCount)
 end
 
 local function showBonusRerollConfirmation(slot, wildcardCount)
-    local description = tr(string.format(
+    local description = tr(
         'Are you sure you want to use 1 of your remaining %s Prey Wildcards?',
         tostring(wildcardCount)
-    ))
+    )
 
     showPreyWildcardConfirmation(description, function()
         g_game.preyAction(slot, PREY_ACTION_BONUSREROLL, 0)
@@ -945,13 +945,13 @@ local function showListRerollConfirmation(slot)
     end
 
     local totalGold = getPlayerTotalGold()
-    local description = tr(string.format(
+    local description = tr(
         'Do you want to spend %s gold for a List Reroll?\nYou current have %s gold available for the purchase.',
         comma_value(price),
         comma_value(totalGold)
-    ))
+    )
 
-    showPreyConfirmationWindow('Confirmation of Using List Reroll', description, function()
+    showPreyConfirmationWindow(tr('Confirmation of Using List Reroll'), description, function()
         g_game.preyAction(slot, PREY_ACTION_LISTREROLL, 0)
     end)
 end
@@ -1656,10 +1656,10 @@ function onPreyActive(slot, currentHolderName, currentHolderOutfit, bonusType, b
         tracker.preyType:setImageSource(getSmallIconPath(bonusType))
         tracker.time:setPercent(percent)
         preyDescription[slot] = preyDescription[slot] or {}
-        preyDescription[slot].one = 'Creature: ' .. currentHolderName .. '\nDuration: '
+        preyDescription[slot].one = tr('Creature: ') .. currentHolderName .. '\n' .. tr('Duration: ')
         preyDescription[slot].two =
-            '\nValue: ' .. bonusGrade .. '/10' .. '\nType: ' .. getBonusDescription(bonusType) .. '\n' ..
-            getTooltipBonusDescription(bonusType, bonusValue) .. '\n\nClick in this window to open the prey dialog.'
+            '\n' .. tr('Value: ') .. bonusGrade .. '/10\n' .. tr('Type: ') .. getBonusDescription(bonusType) .. '\n' ..
+            getTooltipBonusDescription(bonusType, bonusValue) .. '\n\n' .. tr('Click in this window to open the prey dialog.')
         for i, element in pairs({ tracker.creatureName, tracker.creature, tracker.preyType, tracker.time }) do
             element:setTooltip(preyDescription[slot].one .. timeleftTranslation(timeLeft, true) ..
                 preyDescription[slot].two)
@@ -1716,11 +1716,11 @@ function onPreySelection(slot, names, outfits, timeUntilFreeReroll, wildcards, o
     if tracker then
         tracker.creature:hide()
         tracker.noCreature:show()
-        tracker.creatureName:setText('Inactive')
+        tracker.creatureName:setText(tr('Inactive'))
         tracker.time:setPercent(0)
         tracker.preyType:setImageSource('/images/game/prey/prey_no_bonus')
         for i, element in pairs({ tracker.creatureName, tracker.creature, tracker.preyType, tracker.time }) do
-            element:setTooltip('Inactive Prey. \n\nClick in this window to open the prey dialog.')
+            element:setTooltip(tr('Inactive Prey. \n\nClick in this window to open the prey dialog.'))
             element.onClick = function()
                 show()
             end
@@ -1778,11 +1778,11 @@ function onPreySelectionChangeMonster(slot, names, outfits, bonusType, bonusValu
     if tracker then
         tracker.creature:hide()
         tracker.noCreature:show()
-        tracker.creatureName:setText('Inactive')
+        tracker.creatureName:setText(tr('Inactive'))
         tracker.time:setPercent(0)
         tracker.preyType:setImageSource('/images/game/prey/prey_no_bonus')
         for i, element in pairs({ tracker.creatureName, tracker.creature, tracker.preyType, tracker.time }) do
-            element:setTooltip('Inactive Prey. \n\nClick in this window to open the prey dialog.')
+            element:setTooltip(tr('Inactive Prey. \n\nClick in this window to open the prey dialog.'))
             element.onClick = function()
                 show()
             end

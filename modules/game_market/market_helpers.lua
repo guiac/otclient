@@ -148,7 +148,7 @@ end
 
 function translateWheelVocation(vocationId)
     if not vocationId then
-        return "None"
+        return tr("None")
     end
     
     local vocationNames = {
@@ -165,5 +165,5 @@ function translateWheelVocation(vocationId)
         [15] = "Exalted Monk"
     }
     
-    return vocationNames[vocationId] or "Unknown"
+    return tr(vocationNames[vocationId] or "Unknown")
 end

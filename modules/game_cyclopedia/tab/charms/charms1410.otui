@@ -4,7 +4,7 @@ UIWidget
   visible: false
   MiniPanel
     id: InformationBase
-    text: carnage
+    !text: tr('carnage')
     anchors.top: parent.top
     anchors.left: parent.left
     size: 551 122
@@ -14,7 +14,7 @@ UIWidget
 
     Label
       id: TextBase
-      text: "killin a monster has 10% chance to deal physical damage equal to 15& of its maximum health to all monsters in a small rabius"
+      !text: tr('killin a monster has 10%% chance to deal physical damage equal to 15& of its maximum health to all monsters in a small rabius')
       width: 165
       text-wrap: true
       margin-top: 25
@@ -60,7 +60,7 @@ UIWidget
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        text: UnLock
+        !text: tr('UnLock')
         @onClick: modules.game_cyclopedia.Cyclopedia.actionCharmButton(self)
       UIWidget
         id: PriceBaseCharm
@@ -89,7 +89,7 @@ UIWidget
         anchors.top: prev.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        text: Clear Charm
+        !text: tr('Clear Charm')
         margin-top: 3
         @onClick: modules.game_cyclopedia.Cyclopedia.clearCharm()
 
@@ -132,7 +132,7 @@ UIWidget
           anchors.fill: parent
           margin-left: 5
           height: 17
-          placeholder: Type to search
+          !placeholder: tr('Type to search')
           placeholder-color: #6E706F
           @onTextChange: modules.game_cyclopedia.Cyclopedia.onSearchTextChange(self:getText(), self:getParent():getParent())
 
@@ -195,7 +195,7 @@ UIWidget
       QtButton 
         id: CreaturesLabel
         height: 20
-        text: Select Creature
+        !text: tr('Select Creature')
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -224,7 +224,7 @@ UIWidget
 
     QtButton
       id: resetAllButton
-      text: Reset all charms
+      !text: tr('Reset all charms')
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter

@@ -5,7 +5,7 @@ local function getItemServerName(itemId)
     if thingType then
         return thingType:getName()
     end
-    return "Unknown Item"
+    return tr("Unknown Item")
 end
 
 local function countFinishedEntries(entries)
@@ -52,22 +52,22 @@ function TaskBoardController:refreshWeeklySummary()
             'Each kill task rewards you with %s XP and each delivery task will reward you with %s XP.',
             comma_value(maxExperience), comma_value(maxDeliveryExperience)) or ""
 
-    self.weeklyProgressTooltip = string.format('Kill Tasks: %d\nDelivery Tasks: %d\nTotal: %d', completedKillTasks,
+    self.weeklyProgressTooltip = tr('Kill Tasks: %d\nDelivery Tasks: %d\nTotal: %d', completedKillTasks,
         completedDeliveryTasks, totalCompleted)
 
-    self.weeklyRewardTokensTooltip = string.format(
+    self.weeklyRewardTokensTooltip = tr(
         'Hunting Task Points:\n\n   %d * %d  (Kill Tasks)\n+ %d * %d  (Delivery Tasks)\n--------------------------------------\n= %s  base points\nx %d  reward multiplier\n= %s  Hunting Task Points',
         completedKillTasks, killTaskPoints, completedDeliveryTasks, deliveryTaskPoints,
         comma_value(killBase + deliveryBase), rewardMultiplier, comma_value(pointsEarned))
 
-    self.weeklyRewardSealsTooltip = string.format(
+    self.weeklyRewardSealsTooltip = tr(
         'You receive %d Soulseal for each completed task. Soulseals can be\nused in the Soulpit. Click the obelisk there, then your character to\nopen a menu where you can select a creature you want to\nchallenge on your own.',
         soulsealPointsPerTask)
 
     self.weeklyDifficultySummaryVisible = completedKillTasks > 0 or completedDeliveryTasks > 0
-    self.weeklyDifficultyKillSummary = string.format('You have completed %d / %d kill tasks.', completedKillTasks,
+    self.weeklyDifficultyKillSummary = tr('You have completed %d / %d kill tasks.', completedKillTasks,
         totalTaskSlots)
-    self.weeklyDifficultyDeliverySummary = string.format('You have completed %d / %d delivery tasks.',
+    self.weeklyDifficultyDeliverySummary = tr('You have completed %d / %d delivery tasks.',
         completedDeliveryTasks, totalTaskSlots)
     self.weeklyDifficultyPointsEarned = comma_value(pointsEarned)
     self.weeklyDifficultySealsEarned = comma_value(soulsealsEarned)
@@ -107,7 +107,7 @@ function TaskBoardController:onWeeklyServerData(header, monsters, items)
         m = type(m) == 'table' and m or {}
         local raceId = tonumber(m.raceId) or 0
         local raceData = raceId > 0 and g_things.getRaceData(raceId) or nil
-        local fullName = raceId == 0 and 'Any Creature' or ((raceData and raceData.name) or 'Unknown')
+        local fullName = raceId == 0 and tr('Any Creature') or ((raceData and raceData.name) or tr('Unknown'))
         if raceId > 0 then
             fullName = fullName:capitalize()
         end
@@ -135,7 +135,7 @@ function TaskBoardController:onWeeklyServerData(header, monsters, items)
     for i, it in ipairs(items) do
         it = type(it) == 'table' and it or {}
         local itemId = tonumber(it.itemId) or 0
-        local itemName = itemId > 0 and (getItemServerName(itemId) or tostring(itemId)) or "Unknown Item"
+        local itemName = itemId > 0 and (getItemServerName(itemId) or tostring(itemId)) or tr("Unknown Item")
         local current = tonumber(it.current) or 0
         local total = tonumber(it.total) or 0
         local delivered = (tonumber(it.claimed) or 0) == 1
@@ -161,10 +161,10 @@ function TaskBoardController:onWeeklyServerData(header, monsters, items)
         local canSelect = playerLevel >= d.minLevel
         table.insert(diffList, {
             id = d.id,
-            name = d.name,
+            name = tr(d.name),
             minLevel = d.minLevel,
             canSelect = canSelect,
-            tooltip = (not canSelect) and string.format('The minimum level to start this difficulty is %d', d.minLevel) or
+            tooltip = (not canSelect) and tr('The minimum level to start this difficulty is %d', d.minLevel) or
                 nil
         })
     end
@@ -246,7 +246,7 @@ end
 
 function TaskBoardController:deliverItem(itemId, slotIndex)
     local parsedItemId = tonumber(itemId) or 0
-    local itemName = parsedItemId > 0 and (getItemServerName(parsedItemId) or tostring(parsedItemId)) or "Unknown Item"
+    local itemName = parsedItemId > 0 and (getItemServerName(parsedItemId) or tostring(parsedItemId)) or tr("Unknown Item")
     local msgBox
     local function yes()
         if msgBox then

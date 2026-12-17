@@ -317,7 +317,7 @@ function Cyclopedia.loadBestiarySelectedCreature(data)
 
     local fullText = ""
     if data.killCounter >= data.lastProgressKillCount then
-        fullText = "(fully unlocked)"
+        fullText = tr("(fully unlocked)")
     end
 
     UI.ListBase.CreatureInfo.ProgressBorder1:setTooltip(string.format(" %d / %d %s", data.killCounter,
@@ -398,8 +398,7 @@ function Cyclopedia.loadBestiarySelectedCreature(data)
             local combat = Cyclopedia.calculateCombatValues(data.combat[i])
             UI.ListBase.CreatureInfo[resists[i]].Fill:setMarginRight(combat.margin)
             UI.ListBase.CreatureInfo[resists[i]].Fill:setBackgroundColor(combat.color)
-            UI.ListBase.CreatureInfo[resists[i]]:setTooltip(string.format("Sensitive to %s : %s", string.gsub(
-                resists[i], "Progress", ""):lower(), combat.tooltip))
+            UI.ListBase.CreatureInfo[resists[i]]:setTooltip(tr("Sensitive to %s : %s", tr((string.gsub(resists[i], "Progress", ""))):lower(), combat.tooltip))
         end
     else
         for i = 1, 8 do
@@ -428,7 +427,7 @@ function Cyclopedia.loadBestiarySelectedCreature(data)
     UI.ListBase.CreatureInfo.LocationField.Textlist.Text:setText(data.location)
 
     if data.AnimusMasteryPoints and data.AnimusMasteryPoints > 1 then
-        UI.ListBase.CreatureInfo.AnimusMastery:setTooltip("The Animus Mastery for this creature is unlocked.\nIt yields "..(data.AnimusMasteryBonus / 10).."% bonus experience points, plus an additional 0.1% for every 10 Animus Masteries unlocked, up to a maximum of 4%.\nYou currently benefit from "..(data.AnimusMasteryBonus / 10).."% bonus experience points due to having unlocked ".. data.AnimusMasteryPoints .." Animus Masteries.")
+        UI.ListBase.CreatureInfo.AnimusMastery:setTooltip(tr("The Animus Mastery for this creature is unlocked.\nIt yields %s%% bonus experience points, plus an additional 0.1%% for every 10 Animus Masteries unlocked, up to a maximum of 4%%.\nYou have unlocked %s Animus Masteries.", data.AnimusMasteryBonus / 10, data.AnimusMasteryPoints))
         UI.ListBase.CreatureInfo.AnimusMastery:setVisible(true)
     else
         UI.ListBase.CreatureInfo.AnimusMastery:removeTooltip()
@@ -463,12 +462,12 @@ end
 
 function Cyclopedia.CreateBestiaryCategoryItem(Data)
     local widget = g_ui.createWidget("BestiaryCategory", UI.ListBase.CategoryList)
-    widget:setText(Data.name)
+    widget:setText(tr(Data.name))
     widget.ClassIcon:setImageSource("/game_cyclopedia/images/bestiary/creatures/" .. Data.name:lower():gsub(" ", "_"))
     widget.Category = Data.name
     widget:setColor("#C0C0C0")
-    widget.TotalValue:setText(string.format("Total: %d", Data.amount))
-    widget.KnownValue:setText(string.format("Known: %d", Data.know))
+    widget.TotalValue:setText(tr("Total: %d", Data.amount))
+    widget.KnownValue:setText(tr("Known: %d", Data.know))
 
     function widget.ClassBase:onClick()
         UI.BackPageButton:setEnabled(true)
@@ -613,7 +612,7 @@ function Cyclopedia.CreateBestiaryCreaturesItem(data)
     widget.Sprite:getCreature():setStaticWalking(1000)
 
     if data.AnimusMasteryBonus > 0 then
-        widget.AnimusMastery:setTooltip("The Animus Mastery for this creature is unlocked.\nIt yields ".. data.AnimusMasteryBonus.. "% bonus experience points, plus an additional 0.1% for every 10 Animus Masteries unlocked, up to a maximum of 4%.\nYou currently benefit from ".. data.AnimusMasteryBonus.. "% bonus experience points due to having unlocked ".. animusMasteryPoints.." Animus Masteries.")
+        widget.AnimusMastery:setTooltip(tr("The Animus Mastery for this creature is unlocked.\nIt yields %s%% bonus experience points, plus an additional 0.1%% for every 10 Animus Masteries unlocked, up to a maximum of 4%%.\nYou have unlocked %s Animus Masteries.", data.AnimusMasteryBonus, animusMasteryPoints))
         widget.AnimusMastery:setVisible(true)
     else
         widget.AnimusMastery:removeTooltip()
@@ -630,7 +629,7 @@ function Cyclopedia.CreateBestiaryCreaturesItem(data)
         if data.currentLevel < 1 then
             widget.KillsLabel:setText("?")
             widget.Sprite:getCreature():setShader("Outfit - cyclopedia-black")
-            widget.Name:setText("Unknown")
+            widget.Name:setText(tr("Unknown"))
             widget.AnimusMastery:setVisible(false)
         else
             widget.KillsLabel:setText(string.format("%d / 3", data.currentLevel - 1))
@@ -1309,7 +1308,7 @@ function onTrackerClick(widget, mousePosition, mouseButton)
     local menu = g_ui.createWidget("PopupMenu")
 
     menu:setGameMenu(true)
-    menu:addOption("stop Tracking " .. widget.label:getText(), function()
+    menu:addOption(tr("stop Tracking %s", widget.label:getText()), function()
         if widget.trackerType == 1 and Cyclopedia.setBosstiaryTrackerStatus then
             Cyclopedia.setBosstiaryTrackerStatus(taskId, false, true)
         elseif Cyclopedia.setBestiaryTrackerStatus then
@@ -1332,12 +1331,12 @@ function onAddLootClick(widget, mousePosition, mouseButton)
     menu:setGameMenu(true)
 
     if not quickLoot.lootExists(itemId, lootFilterValue) then
-        menu:addOption("Add to Loot List",
+        menu:addOption(tr("Add to Loot List"),
         function()
             quickLoot.addLootList(itemId, lootFilterValue)
         end)
     else
-        menu:addOption("Remove from Loot List", 
+        menu:addOption(tr("Remove from Loot List"), 
         function() 
             quickLoot.removeLootList(itemId, lootFilterValue)
         end)

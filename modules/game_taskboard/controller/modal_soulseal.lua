@@ -46,7 +46,7 @@ local function isSoulsealDone(value)
 end
 
 local function getSoulsealCategoryLabel(category)
-    return SOULSEAL_CATEGORY_LABELS[tonumber(category) or 0] or 'Unknown'
+    return tr(SOULSEAL_CATEGORY_LABELS[tonumber(category) or 0] or 'Unknown')
 end
 
 local function getSoulsealCategoryFilterIndex(event)
@@ -97,12 +97,12 @@ local function getSoulsealDisplayData(entry)
 
     local raceId = tonumber(entry.raceId) or 0
     local raceData = raceId > 0 and g_things.getRaceData(raceId) or nil
-    local displayName = entry.name or (raceData and raceData.name) or 'Unknown'
+    local displayName = entry.name or (raceData and raceData.name) or tr('Unknown')
     displayName = tostring(displayName)
     if displayName ~= '' then
         displayName = displayName:capitalize()
     else
-        displayName = 'Unknown'
+        displayName = tr('Unknown')
     end
     return raceId, displayName, raceData and raceData.outfit or nil
 end
@@ -116,12 +116,12 @@ local function normalizeSoulsealEntry(entry)
         raceData = g_things.getRaceData(raceId)
     end
 
-    local name = entry.name or (raceData and raceData.name) or (raceId > 0 and tostring(raceId) or 'Unknown')
+    local name = entry.name or (raceData and raceData.name) or (raceId > 0 and tostring(raceId) or tr('Unknown'))
     name = tostring(name)
     if name ~= '' then
         name = name:capitalize()
     else
-        name = 'Unknown'
+        name = tr('Unknown')
     end
 
     local category = tonumber(entry.category)
@@ -166,6 +166,18 @@ local function getSelectedSoulsealEntry(self)
     return cachedSoulsealEntries[selectedIndex]
 end
 
+-- a busca do HTML tem o placeholder no CSS, fora do tr(): põe o da língua escolhida
+local function placeholderDaBusca(modal)
+    if not modal or not modal.ui then
+        return
+    end
+    for _, w in ipairs(modal.ui:recursiveGetChildren()) do
+        if w:getClassName() == 'UITextEdit' then
+            w:mergeStyle({ placeholder = tr('Type to search') })
+        end
+    end
+end
+
 function TaskBoardController:cancelSoulsealBatch()
     if soulsealBindRetryEvent then
         removeEvent(soulsealBindRetryEvent)
@@ -198,7 +210,7 @@ function TaskBoardController:syncSoulsealCategorySelect()
     end
 
     if optionText and combo.setCurrentOption then
-        combo:setCurrentOption(optionText, true)
+        combo:setCurrentOption(tr(optionText), true)
     end
 end
 
@@ -397,6 +409,7 @@ function TaskBoardController:showSoulseal()
     self.soulsealModal = self:openModal('template/html/modal_soulseal.html', {
         mode = 'html'
     })
+    placeholderDaBusca(self.soulsealModal)
     self:rebuildSoulsealEntries()
     self:syncSoulsealCategorySelect()
 end
@@ -409,15 +422,15 @@ function TaskBoardController:resetSoulsealState(clearCachedEntries)
     self.soulsealSelectedIndex = 0
     self.soulsealHasSelection = false
     self.soulsealHasEntries = false
-    self.soulsealSelectedName = 'No creature selected'
+    self.soulsealSelectedName = tr('No creature selected')
     self.soulsealSelectedRaceId = 0
     self.soulsealSelectedOutfit = nil
     self.soulsealSelectedPoints = '0'
     self.soulsealSelectedDone = false
     self.soulsealSelectedCanFight = false
     self.soulsealSelectedCategoryLabel = ''
-    self.soulsealSelectedHint = 'Select a creature from the list.'
-    self.soulsealEmptyText = 'No Soulseal creatures available.'
+    self.soulsealSelectedHint = tr('Select a creature from the list.')
+    self.soulsealEmptyText = tr('No Soulseal creatures available.')
     self.soulsealTopSpacerPxA = 0
     self.soulsealTopSpacerPxB = 0
     self.soulsealTopSpacerPxC = 0
@@ -458,14 +471,14 @@ function TaskBoardController:updateSoulsealSelection()
     local entry = getSelectedSoulsealEntry(self)
     if not entry then
         self.soulsealHasSelection = false
-        self.soulsealSelectedName = 'No creature selected'
+        self.soulsealSelectedName = tr('No creature selected')
         self.soulsealSelectedRaceId = 0
         self.soulsealSelectedOutfit = nil
         self.soulsealSelectedPoints = '0'
         self.soulsealSelectedDone = false
         self.soulsealSelectedCanFight = false
         self.soulsealSelectedCategoryLabel = ''
-        self.soulsealSelectedHint = 'Select a creature from the list.'
+        self.soulsealSelectedHint = tr('Select a creature from the list.')
         return
     end
 
@@ -485,11 +498,11 @@ function TaskBoardController:updateSoulsealSelection()
     self.soulsealSelectedCategoryLabel = getSoulsealCategoryLabel(getSoulsealCategory(entry))
 
     if done then
-        self.soulsealSelectedHint = 'Animus Mastery already unlocked for this creature.'
+        self.soulsealSelectedHint = tr('Animus Mastery already unlocked for this creature.')
     elseif canFight then
-        self.soulsealSelectedHint = 'Battle the chosen creature in the Soul Pit.'
+        self.soulsealSelectedHint = tr('Battle the chosen creature in the Soul Pit.')
     else
-        self.soulsealSelectedHint = 'You do not have enough Soulseals to fight this creature.'
+        self.soulsealSelectedHint = tr('You do not have enough Soulseals to fight this creature.')
     end
 end
 
@@ -581,8 +594,8 @@ function TaskBoardController:rebuildSoulsealEntries()
 
     if #filtered == 0 then
         table.clear(filteredSoulsealEntries)
-        self.soulsealEmptyText = (#cachedSoulsealEntries == 0) and 'No Soulseal creatures available.' or
-                                     'No Soulseal creatures match the current filters.'
+        self.soulsealEmptyText = (#cachedSoulsealEntries == 0) and tr('No Soulseal creatures available.') or
+                                     tr('No Soulseal creatures match the current filters.')
         self:updateSoulsealSelection()
         return
     end

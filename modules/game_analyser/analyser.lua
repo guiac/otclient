@@ -25,6 +25,11 @@ local analyserWindows = {
 
 -- Utility function to get combat name from effect ID
 function getCombatName(effectId)
+  return tr(getCombatId(effectId))
+end
+
+-- nome em inglês, para o texto copiado
+function getCombatId(effectId)
   if not effectId then
     return "Unknown"
   end

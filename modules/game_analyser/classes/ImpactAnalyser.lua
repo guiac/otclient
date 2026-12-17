@@ -331,7 +331,7 @@ function ImpactAnalyser:updateWindow(ignoreVisible)
 		ImpactAnalyser.window.contentsPanel.dpsBG.dpsArrow:setMarginLeft(math.min(targetMaxMargin, math.ceil(percent)))
 	end
 
-	ImpactAnalyser.window.contentsPanel.dpsBG:setTooltip(string.format("Current: %d\nTarget: %d", curDPS, ImpactAnalyser.targetDPS))
+	ImpactAnalyser.window.contentsPanel.dpsBG:setTooltip(tr("Current: %d\nTarget: %d", curDPS, ImpactAnalyser.targetDPS))
 
 	----------------------- DAMAGE TYPE -----------------------------
 	for _, child in pairs(contentsPanel.dmgTypes:getChildren()) do
@@ -407,7 +407,7 @@ function ImpactAnalyser:updateWindow(ignoreVisible)
 		ImpactAnalyser.window.contentsPanel.hpsBG.hpsArrow:setMarginLeft(math.min(targetMaxMargin, math.ceil(percent)))
 	end
 
-	ImpactAnalyser.window.contentsPanel.hpsBG:setTooltip(string.format("Current: %d\nTarget: %d", curHPS, ImpactAnalyser.targetHPS))
+	ImpactAnalyser.window.contentsPanel.hpsBG:setTooltip(tr("Current: %d\nTarget: %d", curHPS, ImpactAnalyser.targetHPS))
 	
 	-- Update minute data for session tracking
 	ImpactAnalyser:updateMinuteData()
@@ -647,7 +647,7 @@ end
 function ImpactAnalyser:openTargetConfig(isDps)
 	local window = configPopupWindow["impactButton"]
 	window:show()
-	window:setText('Set '.. (isDps and 'DPS' or 'HPS') ..' Target')
+	window:setText(tr('Set %s Target', isDps and 'DPS' or 'HPS'))
 	window.contentPanel.dps.target:setText(ImpactAnalyser.targetDPS)
 	window.contentPanel.hps.target:setText(ImpactAnalyser.targetHPS)
 	window.contentPanel.dps:setVisible(isDps)

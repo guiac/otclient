@@ -672,7 +672,7 @@ function InputAnalyser:clipboardData()
 		local count = 1
 		for effect, damage in pairs(InputAnalyser.damageEffect) do
 			local percent = (damage * 100) / InputAnalyser.total
-			text = text .. "\n\t" .. getCombatName(effect) .. " " .. formatMoney(damage, ",") .. " (".. string.format("%.1f", percent) .."%)"
+			text = text .. "\n\t" .. getCombatId(effect) .. " " .. formatMoney(damage, ",") .. " (".. string.format("%.1f", percent) .."%)"
 		end
 	end
 	text = text .. "\nDamage Sources"
@@ -693,7 +693,7 @@ function InputAnalyser:clipboardData()
 		text = text .. "\n" .. string.capitalize(InputAnalyser.monsterName)
 		for effect, damage in pairs(InputAnalyser.inputValues[InputAnalyser.monsterName]) do
 			local percent = (damage * 100) / InputAnalyser.total
-			text = text .. "\n\t" .. getCombatName(effect) .. " " .. formatMoney(damage, ",") .. " (".. string.format("%.1f", percent) .."%)"
+			text = text .. "\n\t" .. getCombatId(effect) .. " " .. formatMoney(damage, ",") .. " (".. string.format("%.1f", percent) .."%)"
 		end
 	end
 	g_window.setClipboardText(text)

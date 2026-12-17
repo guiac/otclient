@@ -246,20 +246,20 @@ function notificationsController:onClientEvent(eventCat, ...)
 
     if eventCat == eventCategory.CLIENT_EVENT_TYPE_QUEST then
         local questName = args[1]
-        title = type(title) == 'string' and title:format(questName) or title
-        description = type(description) == 'string' and description:format(questName) or description
+        title = type(title) == 'string' and tr(title, questName) or title
+        description = type(description) == 'string' and tr(description, questName) or description
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_PROFICIENCY then
         local itemId = args[1]
         local message = args[2]
-        description = type(description) == 'string' and description:format(message) or description
+        description = type(description) == 'string' and tr(description, message) or description
         if popupTemplate.hasItemId then
             extraData.itemId = itemId
         end
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_LEVEL then
         local level = args[1]
-        title = type(title) == 'string' and title:format(level) or title
+        title = type(title) == 'string' and tr(title, level) or title
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_SKILL then
         local skillId = args[1]
@@ -268,8 +268,8 @@ function notificationsController:onClientEvent(eventCat, ...)
             name = "Skill",
             icon = "fist"
         }
-        title = type(title) == 'string' and title:format(data.name) or title
-        description = type(description) == 'string' and description:format(level) or description
+        title = type(title) == 'string' and title:format(tr(data.name)) or title
+        description = type(description) == 'string' and tr(description, level) or description
         img = type(img) == 'string' and img:format(data.icon) or img
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_COSMETIC then
@@ -281,7 +281,7 @@ function notificationsController:onClientEvent(eventCat, ...)
         elseif skinType == 2 then
             skinName = skinName .. " (Addon 2)"
         end
-        description = type(description) == 'string' and description:format(skinName) or description
+        description = type(description) == 'string' and tr(description, skinName) or description
         if popupTemplate.hasCreatureId then
             extraData.creatureId = lookType
             extraData.skinType = skinType
@@ -289,18 +289,27 @@ function notificationsController:onClientEvent(eventCat, ...)
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_BESTIARY or eventCat == eventCategory.CLIENT_EVENT_TYPE_BOSSTIARY then
         local raceId = args[1]
         local progressLevel = args[2]
-        description = type(description) == 'string' and description:format(progressLevel) or description
+        description = type(description) == 'string' and tr(description, progressLevel) or description
         if popupTemplate.hasRaceId then
             extraData.raceId = raceId
         end
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_ACHIEVEMENT then
         local name = args[1]
-        description = type(description) == 'string' and description:format(name) or description
+        description = type(description) == 'string' and tr(description, name) or description
 
     elseif eventCat == eventCategory.CLIENT_EVENT_TYPE_TITLE then
         local name = args[1]
-        description = type(description) == 'string' and description:format(name) or description
+        description = type(description) == 'string' and tr(description, name) or description
+    end
+
+    if eventCat == eventCategory.CLIENT_EVENT_TYPE_SIMPLE then
+        title, description = tr(title), tr(description)
+    elseif title == popupTemplate.title then
+        title = tr(title)
+    end
+    if eventCat == eventCategory.CLIENT_EVENT_TYPE_LEVEL then
+        description = tr(description)
     end
 
     self:show(title, description, img, DEFAULT_HOLD_MS, extraData)

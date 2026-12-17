@@ -556,7 +556,7 @@ end
 
 local function setupCreatureList(widget, UI_BASE)
     if (widget.data.unlocked and not widget.data.asignedStatus) or isModernUI then
-        UI_BASE.UnlockButton:setText("Select")
+        UI_BASE.UnlockButton:setText(tr("Select"))
 
         local color = "#484848"
         for index, raceId in ipairs(Cyclopedia.Charms.Monsters) do
@@ -593,10 +593,10 @@ local function setupModernVersionUpgrade(widget, UI_BASE)
 
         UI.InformationBase.verticalPanelUnLockClearChram.PriceBaseCharm.Value:setText(comma_value(pointsValue))
         local tierButtons = {
-            [3] = "Fully Unlocked",
-            [2] = string.format("Upgrade to %d%%", charmEntry.chance[3] or 0),
-            [1] = string.format("Upgrade to %d%%", charmEntry.chance[2] or 0),
-            [0] = "Unlock"
+            [3] = tr("Fully Unlocked"),
+            [2] = tr("Upgrade to %d%%", charmEntry.chance[3] or 0),
+            [1] = tr("Upgrade to %d%%", charmEntry.chance[2] or 0),
+            [0] = tr("Unlock")
         }
         UI_BASE.UnlockButton:setText(tierButtons[tier])
         if tier >= 0 and tier < 3 then
@@ -604,7 +604,7 @@ local function setupModernVersionUpgrade(widget, UI_BASE)
         end
         UI_BASE.UnlockButton:getParent().data = widget.data
     else
-        UI_BASE.UnlockButton:setText("Fully Unlocked")
+        UI_BASE.UnlockButton:setText(tr("Fully Unlocked"))
         UI.InformationBase.verticalPanelUnLockClearChram.PriceBaseCharm.Value:setText(comma_value(0))
     end
 end
@@ -626,7 +626,7 @@ function Cyclopedia.selectCharm(widget, isChecked)
         widget:setChecked(true)
     end
 
-    UI_BASE.TextBase:setText(widget.data.description)
+    UI_BASE.TextBase:setText(tr((widget.data.description:gsub("%%", "%%%%"))))
     UI_BASE.ItemBase.image:setImageSource(widget.charmBase.image:getImageSource())
     UI_BASE.ItemBase.image:setImageClip(widget.charmBase.image:getImageClip())
 
@@ -662,7 +662,7 @@ function Cyclopedia.selectCharm(widget, isChecked)
     setupCreatureList(widget, UI_BASE)
 
     if widget.data.asignedStatus then
-        UI_BASE.UnlockButton:setText("Remove")
+        UI_BASE.UnlockButton:setText(tr("Remove"))
         local creatureWidget = g_ui.createWidget("CharmCreatureName", UI_BASE.CreatureList)
         creatureWidget:setText(formatCreatureName(g_things.getRaceData(widget.data.raceId).name))
         creatureWidget:setEnabled(false)
@@ -678,7 +678,7 @@ function Cyclopedia.selectCharm(widget, isChecked)
     end
 
     if not widget.data.unlocked then
-        UI_BASE.UnlockButton:setText("Unlock")
+        UI_BASE.UnlockButton:setText(tr("Unlock"))
         if not isModernUI then
             UI_BASE.SearchEdit:setEnabled(false)
             if UI_BASE.SearchLabel then
@@ -783,7 +783,7 @@ function Cyclopedia.actionCharmButton(widget)
     local type = widget:getText()
     local data = widget:getParent().data
 
-    if type == "Unlock" then
+    if type == tr("Unlock") then
         local function yesCallback()
             if isModernUI then
                 g_game.BuyCharmRune(0, data.id, 0)
@@ -822,7 +822,7 @@ function Cyclopedia.actionCharmButton(widget)
                 }, yesCallback, noCallback)
         end
     end
-    if type == "Select" or type == "Select Creature" then
+    if type == tr("Select") or type == tr("Select Creature") then
         local function yesCallback()
             if isModernUI then
                 g_game.BuyCharmRune(1, data.id, Cyclopedia.Charms.SelectedCreature)
@@ -859,7 +859,7 @@ function Cyclopedia.actionCharmButton(widget)
         end
     end
 
-    if type == "Remove" then
+    if type == tr("Remove") then
         local function yesCallback()
             g_game.BuyCharmRune(data.id, 2)
             if confirmWindow then
@@ -893,7 +893,7 @@ function Cyclopedia.actionCharmButton(widget)
                 }, yesCallback, noCallback)
         end
     end
-    if isModernUI and type:match("^Upgrade") then
+    if isModernUI and type ~= tr("Unlock") and type ~= tr("Remove") and type ~= tr("Select") and type ~= tr("Select Creature") then
         local function yesCallback()
             g_game.BuyCharmRune(0, data.id, 0)
             if confirmWindow then
@@ -954,7 +954,7 @@ function Cyclopedia.actionSelectCharmButton(widget)
     local confirmWindow
     local type = widget:getText()
     local data = UI.InformationBase.data
-    if type == "Select" or type == "Select Creature" then
+    if type == tr("Select") or type == tr("Select Creature") then
         local function yesCallback()
             if isModernUI then
                 g_game.BuyCharmRune(1, data.id, Cyclopedia.Charms.SelectedCreature)
@@ -1020,15 +1020,15 @@ function Cyclopedia.clearCharm()
     end
 
     if not confirmWindow then
-        confirmWindow = displayGeneralBox("Confirm Charm Removal",
-            string.format("Do you want to remove the Charm %s from this creature? This will cost you %s gold pieces.",
+        confirmWindow = displayGeneralBox(tr("Confirm Charm Removal"),
+            tr("Do you want to remove the Charm %s from this creature? This will cost you %s gold pieces.",
                 charm.name, comma_value(data.removeRuneCost)), {
                 {
-                    text = "Yes",
+                    text = tr("Yes"),
                     callback = yesCallback
                 },
                 {
-                    text = "No",
+                    text = tr("No"),
                     callback = noCallback
                 },
                 anchor = AnchorHorizontalCenter
@@ -1041,8 +1041,8 @@ function Cyclopedia.resetAllCharms()
         return
     end
 
-    local title = "Confirm Reset of Charms"
-    local text = string.format("Do you want to reset all Charms? This will cost you %s gold?",
+    local title = tr("Confirm Reset of Charms")
+    local text = tr("Do you want to reset all Charms? This will cost you %s gold?",
         comma_value(UI.resetAllCharmsCost))
 
     local yesCallback = function()
@@ -1066,11 +1066,11 @@ function Cyclopedia.resetAllCharms()
 
     UI.displayGeneralBox = displayGeneralBox(title, text, {
         {
-            text = 'Yes',
+            text = tr('Yes'),
             callback = yesCallback
         },
         {
-            text = 'No',
+            text = tr('No'),
             callback = noCallback
         }
     }, yesCallback, noCallback)

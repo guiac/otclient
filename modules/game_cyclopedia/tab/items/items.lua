@@ -662,7 +662,7 @@ function showItems()
         local ItemCat = g_ui.createWidget("ItemCategory", UI.CategoryList)
 
         ItemCat:setId(data.id)
-        ItemCat:setText(data.name)
+        ItemCat:setText(tr(data.name))
         ItemCat:setBackgroundColor(CategoryColor)
         ItemCat:setPhantom(false)
         ItemCat.BaseColor = CategoryColor
@@ -899,9 +899,9 @@ function Cyclopedia.internalCreateItem(data)
         widget:setBackgroundColor("#585858")
        
         if modules.game_quickloot.QuickLoot.data.filter == 2 then
-            UI.InfoBase.quickLootCheck:setText("Loot when Quick Looting")
+            UI.InfoBase.quickLootCheck:setText(tr("Loot when Quick Looting"))
         else
-            UI.InfoBase.quickLootCheck:setText('Skip when Quick Looting')
+            UI.InfoBase.quickLootCheck:setText(tr('Skip when Quick Looting'))
         end
         UI.InfoBase.quickLootCheck.onCheckChange = function(self, checked)
             if checked then
@@ -1059,11 +1059,11 @@ function Cyclopedia.selectItemCategory(id)
 
     if Cyclopedia.hasClassificationFilter(id) then
         UI.ItemFilter:clearOptions()
-        UI.ItemFilter:addOption("All", 0, true)
-        UI.ItemFilter:addOption("None", -1, true)
+        UI.ItemFilter:addOption(tr("All"), 0, true)
+        UI.ItemFilter:addOption(tr("None"), -1, true)
 
         for class = 1, 4 do
-            UI.ItemFilter:addOption("Class " .. class, class, true)
+            UI.ItemFilter:addOption(tr("Class ") .. class, class, true)
         end
 
         UI.ItemFilter:enable()
@@ -1151,7 +1151,7 @@ function Cyclopedia.loadItemDetail(data)
 
     if classification > 0 then
         local widget = g_ui.createWidget("UIWidget", UI.InfoBase.DetailsBase.List)
-        widget:setText("Classification: " .. classification)
+        widget:setText(tr("Classification: ") .. classification)
         widget:setColor("#C0C0C0")
     end
 end

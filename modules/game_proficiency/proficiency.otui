@@ -314,7 +314,7 @@ MainWindow
         margin-top: 6
         !text: tr('Level')
         tooltip-delayed: true
-        tooltip: Restrict list to objects that match your level
+        !tooltip: tr('Restrict list to objects that match your level')
         @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
@@ -325,7 +325,7 @@ MainWindow
         margin-left: 5
         !text: tr('Voc.')
         tooltip-delayed: true
-        tooltip: Restrict list to objects that match your vocation
+        !tooltip: tr('Restrict list to objects that match your vocation')
         @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
@@ -336,7 +336,7 @@ MainWindow
         margin-left: 5
         !text: tr('1H')
         tooltip-delayed: true
-        tooltip: Restrict list to one-handed weapons
+        !tooltip: tr('Restrict list to one-handed weapons')
         @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       Button
@@ -347,7 +347,7 @@ MainWindow
         margin-left: 5
         !text: tr('2H')
         tooltip-delayed: true
-        tooltip: Restrict list to two-handed weapons
+        !tooltip: tr('Restrict list to two-handed weapons')
         @onClick: modules.game_proficiency.WeaponProficiency:toggleFilterOption(self)
 
       ComboBox
@@ -359,14 +359,14 @@ MainWindow
         color: #c0c0c0
         margin-top: 4
         @onSetup: |
-          self:addOption("Weapons: Axes", nil, true)
-          self:addOption("Weapons: Clubs", nil, true)
-          self:addOption("Weapons: Distance", nil, true)
-          self:addOption("Weapons: Fist", nil, true)
-          self:addOption("Weapons: Swords", nil, true)
-          self:addOption("Weapons: Wands", nil, true)
-          self:addOption("Weapons: All", nil, true)
-          self:setCurrentOption("Weapons: All", true)
+          self:addOption(tr("Weapons: Axes"), "Weapons: Axes", true)
+          self:addOption(tr("Weapons: Clubs"), "Weapons: Clubs", true)
+          self:addOption(tr("Weapons: Distance"), "Weapons: Distance", true)
+          self:addOption(tr("Weapons: Fist"), "Weapons: Fist", true)
+          self:addOption(tr("Weapons: Swords"), "Weapons: Swords", true)
+          self:addOption(tr("Weapons: Wands"), "Weapons: Wands", true)
+          self:addOption(tr("Weapons: All"), "Weapons: All", true)
+          self:setCurrentOption(tr("Weapons: All"), true)
 
       TextEdit
         id: searchText
@@ -388,7 +388,7 @@ MainWindow
         size: 18 18
         image-source: /images/ui/buttons/button-clear-18x18-up
         tooltip-delayed: true
-        tooltip: Clear all text from the search field.
+        !tooltip: tr('Clear all text from the search field.')
 
       TextList
         id: itemList
@@ -468,7 +468,7 @@ MainWindow
         margin-left: 1
         background-color: #ff9854
         text-align: center
-        text: Perks are inactive because you don't meet the requirements to use this weapon.
+        !text: tr("Perks are inactive because you don't meet the requirements to use this weapon.")
         text-offset: 7 3
         visible: false
 
@@ -510,7 +510,7 @@ MainWindow
     anchors.bottom: parent.bottom
     anchors.right: prev.left
     !text: tr('Reset')
-    size: 60 20
+    size: 100 20
     margin-bottom: 12
     margin-right: 5
     tooltip-delayed: true

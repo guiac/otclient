@@ -363,7 +363,7 @@ local function createConditionRow(condition, parent)
     local widget = g_ui.createWidget('SpecialConditionLabelSettings', parent)
     widget:setId(condition.id)
     widget:setFocusable(true)
-    widget.label:setText(condition.name or condition.id)
+    widget.label:setText(tr(condition.name or condition.id))
     widget:setTooltip(condition.tooltip or '')
     applyRowIcon(widget, condition)
 

@@ -72,12 +72,12 @@ local CONST_WINDOWS_BOX = {
 }
 local BOX_CONFIGS = {
 	[CONST_WINDOWS_BOX.ALREADY] = {
-		title = "Warning",
-		content = "Sorry, you have already taken your daily reward or you are unable to collect it"
+		title = tr("Warning"),
+		content = tr("Sorry, you have already taken your daily reward or you are unable to collect it")
 	},
 	[CONST_WINDOWS_BOX.NO_IRA] = {
-		title = "Warning: No Sufficient Instant Reward Access",
-		content = "Remember! you can always collect your daily reward for free by visiting a reward shrine!\nyou do not have an Instant Reward Access.\nVisit the store to buy more!"
+		title = tr("Warning: No Sufficient Instant Reward Access"),
+		content = tr("Remember! you can always collect your daily reward for free by visiting a reward shrine!\nyou do not have an Instant Reward Access.\nVisit the store to buy more!")
 	}
 }
 
@@ -125,7 +125,7 @@ local function claimInstantDailyReward()
 end
 
 local function premiumStatusWindwos(isPremium)
-	rewardWallController.ui.premiumStatus.premiumMessage:setText(isPremium and "Great! You benefit from the best possible rewards and bonuses due to your premium status." or "With a Premium account, you would benefit from even better rewards and bonuses.")
+	rewardWallController.ui.premiumStatus.premiumMessage:setText(isPremium and tr("Great! You benefit from the best possible rewards and bonuses due to your premium status.") or tr("With a Premium account, you would benefit from even better rewards and bonuses."))
 	rewardWallController.ui.premiumStatus.premiumButton:setOn(not isPremium)
 	rewardWallController.ui.premiumStatus.premiumMessage:setMarginTop(-5)
 	rewardWallController.ui.infoPanel.free:setColor(isPremium and "#909090" or "#FFFFFF")
@@ -395,7 +395,7 @@ local function getBonusStrings(bonuses)
 	local result = {}
 
 	for _, bonus in ipairs(bonuses) do
-		table.insert(result, bonus.name)
+		table.insert(result, tr(bonus.name))
 	end
 
 	return table.concat(result, ", ")
@@ -421,7 +421,7 @@ local function resetHistoryView()
 	end
 
 	visibleHistory(false)
-	rewardWallController.ui.footerPanel.historyButton:setText("History")
+	rewardWallController.ui.footerPanel.historyButton:setText(tr("History"))
 end
 
 local REWARD_CONTAINER_ACTIVE = "/game_rewardwall/images/container-bonus-active"
@@ -750,7 +750,7 @@ end
 local function getBonusDescription(bonusName, streakCount, activeBonuses)
 	local isPremium = g_game.getLocalPlayer():isPremium()
 
-	return string.format("Allow [color=#909090]%s[/color]%s\nThis bonus is active because you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonusName, isPremium and "" or "[color=#ff0000](Locked)[/color]", isPremium and "#44AD25" or "#ff0000", streakCount, isPremium and ("\n\nActive bonuses: [color=#909090]%s[/color]."):format(activeBonuses) or "")
+	return tr("Allow [color=#909090]%s[/color]%s\nThis bonus is active because you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonusName, isPremium and "" or "[color=#ff0000](" .. tr("Locked") .. ")[/color]", isPremium and "#44AD25" or "#ff0000", streakCount, isPremium and tr("\n\nActive bonuses: [color=#909090]%s[/color].", activeBonuses) or "")
 end
 
 local function checkRewards(data)
@@ -808,7 +808,7 @@ local function checkRewards(data)
 				free = freeBundle and freeBundle.count or 0,
 				premium = premiumBundle and premiumBundle.count or 0
 			}
-			rewardButton.itemName = bundle.name or "Prey Wildcard"
+			rewardButton.itemName = bundle.name or tr("Prey Wildcard")
 		else
 			rewardButton.bundleType = nil
 			rewardButton.rewardItem = nil
@@ -825,9 +825,9 @@ local function onDailyRewardCollectionState(state)
 	end
 
 	local text = {
-		[DailyRewardStatus.DAILY_REWARD_COLLECTED] = "You already claimed your daily reward.",
-		[DailyRewardStatus.DAILY_REWARD_NOTCOLLECTED] = "You did not claim your daily reward in time.\n If you don't claim your reward now, your [color=#D33C3C]streak will be reset[/color].",
-		[DailyRewardStatus.DAILY_REWARD_NOTAVAILABLE] = "Your daily reward is currently not available."
+		[DailyRewardStatus.DAILY_REWARD_COLLECTED] = tr("You already claimed your daily reward."),
+		[DailyRewardStatus.DAILY_REWARD_NOTCOLLECTED] = tr("You did not claim your daily reward in time.\n If you don't claim your reward now, your [color=#D33C3C]streak will be reset[/color]."),
+		[DailyRewardStatus.DAILY_REWARD_NOTAVAILABLE] = tr("Your daily reward is currently not available.")
 	}
 
 	if not text[state] then
@@ -1011,9 +1011,9 @@ local function onRewardHistory(rewardHistory)
 	local headerRow = g_ui.createWidget("historyData2", transferHistory)
 
 	headerRow:setBackgroundColor("#363636")
-	headerRow.date:setText("Date")
-	headerRow.Balance:setText("Streak")
-	headerRow.Description:setText("Event")
+	headerRow.date:setText(tr("Date"))
+	headerRow.Balance:setText(tr("Streak"))
+	headerRow.Description:setText(tr("Event"))
 
 	for i, data in ipairs(rewardHistory) do
 		local row = g_ui.createWidget("historyData2", transferHistory)
@@ -1305,7 +1305,7 @@ end
 function rewardWallController:onClickshowHistory()
 	visibleHistory(not rewardWallController.ui.historyPanel:isVisible())
 	g_game.requestOpenRewardHistory()
-	rewardWallController.ui.footerPanel.historyButton:setText(rewardWallController.ui.historyPanel:isVisible() and "Back" or "History")
+	rewardWallController.ui.footerPanel.historyButton:setText(rewardWallController.ui.historyPanel:isVisible() and tr("Back") or tr("History"))
 end
 
 function rewardWallController:onClickToggle()
@@ -1343,9 +1343,9 @@ function rewardWallController:onClickDisplayWindowsPickRewardWindow(event)
 			windowsPickWindow:show()
 			windowsPickWindow:raise()
             windowsPickWindow:focus()
-			windowsPickWindow:getChildById("capacity"):setText("Free capacity: " .. g_game:getLocalPlayer():getFreeCapacity() .. " oz")
+			windowsPickWindow:getChildById("capacity"):setText(tr("Free capacity: ") .. g_game:getLocalPlayer():getFreeCapacity() .. " oz")
 
-			local text = string.format("You have selected [color=#D33C3C]0[/color] of %d reward items", itemsToSelect)
+			local text = tr("You have selected [color=#D33C3C]0[/color] of %d reward items", itemsToSelect)
 
 			windowsPickWindow:getChildById("rewardLabel"):parseColoredText(text, "#c0c0c0")
 
@@ -1385,7 +1385,7 @@ function rewardWallController:onClickDisplayWindowsPickRewardWindow(event)
 		if getClaimUsedToken() == 1 then
 			local buttons = {
 				{
-					text = "Cancel",
+					text = tr("Cancel"),
 					callback = function()
 						generalBox = destroyWindows(generalBox)
 					end
@@ -1396,7 +1396,7 @@ function rewardWallController:onClickDisplayWindowsPickRewardWindow(event)
 				}
 			}
 
-			generalBox = displayGeneralBox3("Confirm Daily Reward", "Claiming this reward will use 1 Instant Reward Access. Continue?", buttons)
+			generalBox = displayGeneralBox3(tr("Confirm Daily Reward"), tr("Claiming this reward will use 1 Instant Reward Access. Continue?"), buttons)
 
 			return
 		end
@@ -1417,7 +1417,7 @@ function rewardWallController:onhoverBonus(event)
 	local bonus = bonuses[index]
 
 	if not bonus then
-		showInfoPanelDescription("Unknown bonus.", false)
+		showInfoPanelDescription(tr("Unknown bonus."), false)
 
 		return
 	end
@@ -1425,14 +1425,14 @@ function rewardWallController:onhoverBonus(event)
 	local isPremium = g_game.getLocalPlayer():isPremium()
 	local requiresPremium = bonus.name ~= "Hit Point Regeneration" and bonus.name ~= "Mana Regeneration"
 	local isLocked = rewardStreakLevel < bonus.id or (requiresPremium and not isPremium)
-	local lockedTitle = isLocked and "[color=#ff0000](Locked)[/color]" or ""
-	local activeBonuses = isPremium and not isLocked and ("\n\nActive bonuses: %s."):format(getBonusStrings(bonuses)) or ""
+	local lockedTitle = isLocked and "[color=#ff0000](" .. tr("Locked") .. ")[/color]" or ""
+	local activeBonuses = isPremium and not isLocked and tr("\n\nActive bonuses: %s.", getBonusStrings(bonuses)) or ""
 	local bonusText = ""
 
 	if not requiresPremium then
-		bonusText = string.format("%s %s\nThis bonus is active if you reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonus.name, lockedTitle, bonus.id, activeBonuses)
+		bonusText = tr("%s %s\nThis bonus is active if you reached a reward streak of at least [color=#44AD25]%d[/color].%s", tr(bonus.name), lockedTitle, bonus.id, activeBonuses)
 	else
-		bonusText = string.format("%s %s\nThis bonus is active if you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonus.name, lockedTitle, isPremium and "#44AD25" or "#ff0000", bonus.id, activeBonuses)
+		bonusText = tr("%s %s\nThis bonus is active if you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", tr(bonus.name), lockedTitle, isPremium and "#44AD25" or "#ff0000", bonus.id, activeBonuses)
 	end
 
 
@@ -1447,11 +1447,11 @@ function rewardWallController:onhoverStatusPlayer(event)
 	end
 
 	local playerStatus = {
-		rewardStreakIcon = "This is your reward streak. As long as you claim your daily reward once between two regular server saves, your reward streak keeps rising. If you have reached a reward streak of at least 2, your character will benefit from bonuses in resting areas. Characters on free accounts reach the maximum bonus at a reward streak of 3. Premium players with a reward streak of 7 or higher will benefit from the best bonuses in resting areas.",
-		timeLeft = "This is an urgent notification to claim your daily reward within one minute (before the next server save) to raise your reward streak by 1. It mentions that 3 Daily Reward Jokers will be used to prevent resetting your streak. It also encourages raising your streak to benefit from bonuses in resting areas.",
-		restingAreaGold = "Daily Reward Jokers help you to keep your reward streak. If there is a day on which your're unable to claim your daily reward, you can use a joker to continue your streak. The more jokers you have, the more days you can cover. \nEvery Character will receive a Daily Reward Joker on the first day of each month. Characters can have up to 3 jokers. \nTo be on the safe side, remember to collect your reward on a daily basis."
+		rewardStreakIcon = tr("This is your reward streak. As long as you claim your daily reward once between two regular server saves, your reward streak keeps rising. If you have reached a reward streak of at least 2, your character will benefit from bonuses in resting areas. Characters on free accounts reach the maximum bonus at a reward streak of 3. Premium players with a reward streak of 7 or higher will benefit from the best bonuses in resting areas."),
+		timeLeft = tr("This is an urgent notification to claim your daily reward within one minute (before the next server save) to raise your reward streak by 1. It mentions that 3 Daily Reward Jokers will be used to prevent resetting your streak. It also encourages raising your streak to benefit from bonuses in resting areas."),
+		restingAreaGold = tr("Daily Reward Jokers help you to keep your reward streak. If there is a day on which your're unable to claim your daily reward, you can use a joker to continue your streak. The more jokers you have, the more days you can cover. \nEvery Character will receive a Daily Reward Joker on the first day of each month. Characters can have up to 3 jokers. \nTo be on the safe side, remember to collect your reward on a daily basis.")
 	}
-	local DEFAULT_MESSAGE = "Unknown bonus."
+	local DEFAULT_MESSAGE = tr("Unknown bonus.")
 	local id = event.target:getId()
 	local info = playerStatus[id]
 
@@ -1485,20 +1485,20 @@ function rewardWallController:onhoverRewardType(event)
 
 	if rewardType == bundleType.ITEMS then
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", freeAmount, freeAmount == 1 and "item" or "items"),
-			premium = string.format("Reward for Premium Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", premiumAmount, premiumAmount == 1 and "item" or "items")
+			free = tr("Reward for Free Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", freeAmount, freeAmount == 1 and tr("item") or tr("items")),
+			premium = tr("Reward for Premium Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", premiumAmount, premiumAmount == 1 and tr("item") or tr("items"))
 		}
 	elseif rewardType == bundleType.PREY then
-		local itemName = event.target.itemName or "Prey Wildcard"
+		local itemName = event.target.itemName or tr("Prey Wildcard")
 
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\n %dx %s", freeAmount, itemName),
-			premium = string.format("Reward for Premium Accounts:\n %dx %s", premiumAmount, itemName)
+			free = tr("Reward for Free Accounts:\n %dx %s", freeAmount, itemName),
+			premium = tr("Reward for Premium Accounts:\n %dx %s", premiumAmount, itemName)
 		}
 	elseif rewardType == bundleType.XPBOOST then
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\n %d minutes 50%% XP Boost", freeAmount),
-			premium = string.format("Reward for Premium Accounts:\n %d minutes 50%% XP Boost", premiumAmount)
+			free = tr("Reward for Free Accounts:\n %d minutes 50%% XP Boost", freeAmount),
+			premium = tr("Reward for Premium Accounts:\n %d minutes 50%% XP Boost", premiumAmount)
 		}
 	else
 		print("WARNING: Unknown rewardType:", rewardType)
@@ -1511,9 +1511,9 @@ end
 
 function rewardWallController:onhoverStatusReward(event)
 	local statusReward = {
-		[STATUS.COLLECTED] = "You have already collected this daily reward.\nThe daily rewards follow a specific cycle where each day you claim it, you get another reward. The cycle repeats after 7 claimed rewards. You will be able to claim this daily reward again as soon as you have reached this postion in the next cycle.",
-		[STATUS.ACTIVE] = "The daily reward can be claimed now.\nIf you claim this reward now, it will cost you one Instant Reward Access.\nGet your daily reward for free by visiting a reward shrine.\nYou did not claim your daily reward in time.\nToo bad, you do not have enough Daily Reward Jokers.",
-		[STATUS.LOCKED] = "This daily reward is still locked.\nFirst collect the previous daily rewards of this cycle."
+		[STATUS.COLLECTED] = tr("You have already collected this daily reward.\nThe daily rewards follow a specific cycle where each day you claim it, you get another reward. The cycle repeats after 7 claimed rewards. You will be able to claim this daily reward again as soon as you have reached this postion in the next cycle."),
+		[STATUS.ACTIVE] = tr("The daily reward can be claimed now.\nIf you claim this reward now, it will cost you one Instant Reward Access.\nGet your daily reward for free by visiting a reward shrine.\nYou did not claim your daily reward in time.\nToo bad, you do not have enough Daily Reward Jokers."),
+		[STATUS.LOCKED] = tr("This daily reward is still locked.\nFirst collect the previous daily rewards of this cycle.")
 	}
 
 	if not event.value then
@@ -1524,7 +1524,7 @@ function rewardWallController:onhoverStatusReward(event)
 
 	local status = event.target.status
 
-	showInfoPanelDescription(statusReward[status] or "Unknown reward status.", false)
+	showInfoPanelDescription(statusReward[status] or tr("Unknown reward status."), false)
 end
 
 function onClickBtnOk()
@@ -1637,7 +1637,7 @@ local function refreshPickRewardSummary(referenceRow)
 
 	windowsPickWindow:getChildById("btnOk"):setEnabled(alreadyUsed > 0)
 
-	local text = string.format("You have selected [color=%s]%d[/color] of %d reward items", color, alreadyUsed, referenceRow.itemsToSelect)
+	local text = tr("You have selected [color=%s]%d[/color] of %d reward items", color, alreadyUsed, referenceRow.itemsToSelect)
 
 	windowsPickWindow:getChildById("rewardLabel"):parseColoredText(text, "#c0c0c0")
 
@@ -1657,7 +1657,7 @@ local function refreshPickRewardSummary(referenceRow)
 
 	local weightLabel = windowsPickWindow:getChildById("weight")
 
-	weightLabel:setText(string.format("Total weight: %s", formatRewardItemWeight(totalWeight)))
+	weightLabel:setText(tr("Total weight: %s", formatRewardItemWeight(totalWeight)))
 	weightLabel:resizeToText()
 end
 

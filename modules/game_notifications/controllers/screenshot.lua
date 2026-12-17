@@ -71,7 +71,7 @@ function screenshot_onGameStart()
         local label = g_ui.createWidget("ScreenshotType", optionPanel.allCheckBox)
         local settingKey = screenshotEvent.label:gsub("%s+", "")
         local settings = g_settings.getBoolean(settingKey) or screenshotEvent.enableDefault
-        label.text:setText(screenshotEvent.label)
+        label.text:setText(tr(screenshotEvent.label))
         label.enabled:setChecked(settings)
         label.enabled.eventId = screenshotEvent.id
         screenshotEvent.currentBoolean = settings
@@ -179,7 +179,7 @@ function takeScreenshot(name)
         end
     end, 50, 'screenshotScheduleEvent')
     local directory = g_resources.getWriteDir():gsub("[/\\]+", "\\") .. autoScreenshotDirName
-    local message = string.format("Screenshot has been saved to '%s'.",directory)
+    local message = tr("Screenshot has been saved to '%s'.",directory)
     local console = modules.game_console
     console.addText(message, console.SpeakTypesSettings, tr("Server Log"))
     modules.game_textmessage.displayStatusMessage(message)

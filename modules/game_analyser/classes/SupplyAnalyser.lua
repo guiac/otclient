@@ -320,7 +320,7 @@ function SupplyAnalyser:updateWindow(updateScroll, ignoreVisible)
 		SupplyAnalyser.window.contentsPanel.supplyTargetBG.supplyArrow:setMarginLeft(math.min(targetMaxMargin, math.ceil(percent)))
 	end
 
-	SupplyAnalyser.window.contentsPanel.supplyTargetBG:setTooltip(string.format("Current: %d\nTarget: %d", goldHour, target))
+	SupplyAnalyser.window.contentsPanel.supplyTargetBG:setTooltip(tr("Current: %d\nTarget: %d", goldHour, target))
 
 	if not updateScroll then
 		return
@@ -356,7 +356,7 @@ function SupplyAnalyser:updateWindow(updateScroll, ignoreVisible)
 			widget:setItemCount(count)
 			local itemPtr = Item.create(itemId, 1)
 			local value = getCurrentPrice(itemPtr)
-			widget:setTooltip(string.format("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
+			widget:setTooltip(tr("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
 			
 			numOfItems = numOfItems + 1
 			if numOfItems == 4 then
@@ -443,7 +443,7 @@ function SupplyAnalyser:updateBasicUI()
 		end
 
 		-- Update tooltip
-		contentsPanel.supplyTargetBG:setTooltip(string.format("Current: %d\nTarget: %d", SupplyAnalyser.goldHour, SupplyAnalyser.target))
+		contentsPanel.supplyTargetBG:setTooltip(tr("Current: %d\nTarget: %d", SupplyAnalyser.goldHour, SupplyAnalyser.target))
 	end
 end
 
@@ -488,7 +488,7 @@ function SupplyAnalyser:updateWidget(itemId)
 	widget:setItemCount(count)
 
 	local value = getCurrentPrice(itemPtr)
-	widget:setTooltip(string.format("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
+	widget:setTooltip(tr("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
 end
 
 function SupplyAnalyser:decreaseWidget(itemId)
@@ -504,7 +504,7 @@ function SupplyAnalyser:decreaseWidget(itemId)
 	local itemPtr = Item.create(itemId, 1)
 	local value = getCurrentPrice(itemPtr)
 	widget:setItemCount(count)
-	widget:setTooltip(string.format("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
+	widget:setTooltip(tr("%s (Value: %sgp, Sum: %sgp)", getItemServerName(itemId), formatMoney(value, ","), formatMoney(value * count, ",")))
 end
 
 function SupplyAnalyser:addSuppliesItems(itemId)
@@ -563,7 +563,7 @@ end
 function SupplyAnalyser:openTargetConfig()
 	local window = configPopupWindow["lootButton"]
 	window:show()
-	window:setText('Set Supply Target')
+	window:setText(tr('Set Supply Target'))
 	window.contentPanel.text:setImageSource('/images/game/analyzer/labels/supply')
 
 	window.onEnter = function()

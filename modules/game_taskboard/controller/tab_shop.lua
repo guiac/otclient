@@ -17,13 +17,13 @@ function TaskBoardController:onShopResult(itemId, result)
         return
     end
     local errorMessages = {
-        [SHOP_ERR_NOT_FOUND] = "Item not found.",
-        [SHOP_ERR_ALREADY_BOUGHT] = "Already purchased.",
-        [SHOP_ERR_NO_POINTS] = "Not enough Hunting Task Points.",
-        [SHOP_ERR_NEED_BASE] = "You need the base outfit first.",
-        [SHOP_ERR_STORE_INBOX] = "Store inbox error."
+        [SHOP_ERR_NOT_FOUND] = tr("Item not found."),
+        [SHOP_ERR_ALREADY_BOUGHT] = tr("Already purchased."),
+        [SHOP_ERR_NO_POINTS] = tr("Not enough Hunting Task Points."),
+        [SHOP_ERR_NEED_BASE] = tr("You need the base outfit first."),
+        [SHOP_ERR_STORE_INBOX] = tr("Store inbox error.")
     }
-    local msg = errorMessages[result] or ("Purchase failed (code " .. result .. ").")
+    local msg = errorMessages[result] or tr("Purchase failed (code %s).", result)
     local errBox
     local function close()
         if errBox then
@@ -143,14 +143,14 @@ function TaskBoardController:parseShopItem(raw)
         data.previewType = data.isItem and 'item' or nil
     elseif offerType == SHOP_OFFER_TYPE_BONUS_PROMOTION then
         local defaults = SHOP_BONUS_DEFAULTS[SHOP_OFFER_TYPE_BONUS_PROMOTION] or {}
-        data.title = defaults.title or data.title
+        data.title = defaults.title and tr(defaults.title) or data.title
         data.description = defaults.description or data.description
         data.imageSource = defaults.image or ""
         data.maxPurchases = tonumber(raw.maxPurchases) or 0
         data.currentPurchases = tonumber(raw.currentPurchases) or 0
         data.nextCost = tonumber(raw.nextCost) or 0
         data.price = data.nextCost
-        data.description = string.format(data.description, data.currentPurchases)
+        data.description = tr(data.description, data.currentPurchases)
         data.lookMount = 0
         data.isBonus = true
         data.previewType = 'icon'
