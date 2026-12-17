@@ -970,6 +970,7 @@ void Client::registerLuaFunctions()
 
     g_lua.registerClass<StaticText>();
     g_lua.bindClassStaticFunction<StaticText>("create", [] { return std::make_shared<StaticText>(); });
+    g_lua.bindClassStaticFunction<StaticText>("setSpeakLabels", &StaticText::setSpeakLabels);
     g_lua.bindClassMemberFunction<StaticText>("addMessage", &StaticText::addMessage);
     g_lua.bindClassMemberFunction<StaticText>("setText", &StaticText::setText);
     g_lua.bindClassMemberFunction<StaticText>("setFont", &StaticText::setFont);

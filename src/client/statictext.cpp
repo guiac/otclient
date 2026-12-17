@@ -109,6 +109,20 @@ void StaticText::scheduleUpdate()
     }, delay);
 }
 
+namespace
+{
+    std::string s_sayLabel = " says:\n";
+    std::string s_whisperLabel = " whispers:\n";
+    std::string s_yellLabel = " yells:\n";
+}
+
+void StaticText::setSpeakLabels(const std::string& say, const std::string& whisper, const std::string& yell)
+{
+    s_sayLabel = " " + say + "\n";
+    s_whisperLabel = " " + whisper + "\n";
+    s_yellLabel = " " + yell + "\n";
+}
+
 void StaticText::compose()
 {
     static constexpr Color
@@ -121,22 +135,22 @@ void StaticText::compose()
 
     if (m_mode == Otc::MessageSay) {
         text += m_name;
-        text += " says:\n";
+        text += s_sayLabel;
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageWhisper) {
         text += m_name;
-        text += " whispers:\n";
+        text += s_whisperLabel;
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageYell) {
         text += m_name;
-        text += " yells:\n";
+        text += s_yellLabel;
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageMonsterSay || m_mode == Otc::MessageMonsterYell || m_mode == Otc::MessageSpell
                || m_mode == Otc::MessageBarkLow || m_mode == Otc::MessageBarkLoud) {
         m_color = MESSAGE_COLOR2;
     } else if (m_mode == Otc::MessageNpcFrom || m_mode == Otc::MessageNpcFromStartBlock) {
         text += m_name;
-        text += " says:\n";
+        text += s_sayLabel;
         m_color = MESSAGE_COLOR3;
     } else {
         g_logger.warning("Unknown speak type: {}", static_cast<uint8_t>(m_mode));

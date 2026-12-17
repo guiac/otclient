@@ -50,6 +50,9 @@ public:
     void setFont(std::string_view fontName);
     bool addMessage(std::string_view name, Otc::MessageMode mode, std::string_view text);
 
+    // "<nome> says:" em cima da cabeça: o módulo de tradução troca as três palavras (inglês por padrão)
+    static void setSpeakLabels(const std::string& say, const std::string& whisper, const std::string& yell);
+
     StaticTextPtr asStaticText() { return static_self_cast<StaticText>(); }
 
     void setColor(const Color& color) { m_color = color; }
