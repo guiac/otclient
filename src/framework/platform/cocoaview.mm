@@ -250,6 +250,17 @@
     return NO;
 }
 
+// Cmd+Q, "Encerrar" no Dock e o fim da sessão: o mesmo caminho do botão de fechar. Sem isso o AppKit chama exit() com o
+// jogo rodando, e o som (que roda em outra thread) usa o OpenAL já destruído: o programa cai ao sair (SIGABRT em
+// alcMakeContextCurrent). O laço principal termina sozinho e desliga o som antes de sair.
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)sender {
+    (void)sender;
+    if (!_platformWindow)
+        return NSTerminateNow;
+    _platformWindow->handleClose();
+    return NSTerminateCancel;
+}
+
 - (void)windowWillEnterFullScreen:(NSNotification*)notification {
     (void)notification;
 }

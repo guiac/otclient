@@ -50,7 +50,7 @@ typedef void CocoaWindow;
 @property (nonatomic) CGFloat scrollAccumY;
 @end
 
-@interface OTWindowDelegate : NSObject <NSWindowDelegate>
+@interface OTWindowDelegate : NSObject <NSWindowDelegate, NSApplicationDelegate>
 @property (nonatomic, assign) CocoaWindow* platformWindow;
 @end
 

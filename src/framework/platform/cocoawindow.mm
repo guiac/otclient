@@ -229,6 +229,7 @@ void CocoaWindow::internalCreateWindow()
     m_delegate = [[OTWindowDelegate alloc] init];
     [m_delegate setPlatformWindow:this];
     [m_window setDelegate:m_delegate];
+    [NSApp setDelegate:m_delegate];
 
     NSRect contentRect = [[m_window contentView] frame];
     m_size = Size(static_cast<int>(contentRect.size.width),
@@ -302,6 +303,8 @@ void CocoaWindow::terminate()
         }
 
         if (m_delegate) {
+            if ([NSApp delegate] == m_delegate)
+                [NSApp setDelegate:nil];
             [m_delegate setPlatformWindow:nullptr];
             m_delegate = nil;
         }
