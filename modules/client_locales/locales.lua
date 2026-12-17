@@ -97,7 +97,8 @@ function terminate()
     installedLocales = nil
     currentLocale = nil
 
-    ProtocolGame.unregisterExtendedOpcode(ExtendedIds.Locale)
+    -- ao fechar o programa o gamelib pode já ter limpado os opcodes: sem o pcall o unload grava erro no log
+    pcall(ProtocolGame.unregisterExtendedOpcode, ExtendedIds.Locale)
     if g_app.hasUpdater() then
         disconnect(g_app, {
             onUpdateFinished = createWindow,
