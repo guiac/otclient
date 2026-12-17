@@ -951,6 +951,11 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
     -- this is for the client_bottommenu module
     -- it needs images of outfits
     -- so it can display the boosted creature
+    -- not downloaded yet: doLogin offers the download; loading now would only show an error box
+    if clientVersion >= 1281 and modules.client_assets and modules.client_assets.isEnabled() and
+        not modules.client_assets.isClientVersionInstalled(clientVersion) then
+        return
+    end
     g_game.setClientVersion(clientVersion)
     g_game.setProtocolVersion(g_game.getClientProtocolVersion(clientVersion))
 end
