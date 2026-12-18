@@ -134,7 +134,8 @@ function init()
         onImbuementScroll = onImbuementScroll,
         onResourcesBalanceChange = onResourcesBalanceChange,
         onCloseImbuementWindow = onCloseImbuementWindow,
-        onMessageDialog = onMessageDialog
+        onMessageDialog = onMessageDialog,
+        onServerError = onMessageDialog
     })
 
     if g_game.isOnline() then
@@ -151,7 +152,8 @@ function terminate()
         onImbuementScroll = onImbuementScroll,
         onResourcesBalanceChange = onResourcesBalanceChange,
         onCloseImbuementWindow = onCloseImbuementWindow,
-        onMessageDialog = onMessageDialog
+        onMessageDialog = onMessageDialog,
+        onServerError = onMessageDialog
     })
 
     terminateActiveDesign()

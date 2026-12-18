@@ -43,7 +43,13 @@ local function getItemNameById(itemId)
   return "Unknown Item"
 end
 
+-- texto que o servidor manda em inglês; trServer vem do client_textos e pode não existir
+local function translate(text)
+  return trServer and trServer(text) or text
+end
+
 local context = {
+  translate = translate,
   commaValue = commaValue,
   capitalize = capitalize,
   getPlayerBalance = getPlayerBalance,

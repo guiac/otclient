@@ -7,6 +7,7 @@ return function(context)
     clearImbue = nil,
 
     messageWindow = nil,
+    selectingItem = false,
 
     bankGold = 0,
     inventoryGold = 0,
@@ -100,6 +101,7 @@ return function(context)
   end
 
   function imbuementApi.show()
+    self.selectingItem = false
     self.ensureWindow()
     self.window:show(true)
     self.window:raise()
@@ -117,6 +119,7 @@ return function(context)
   end
 
   function imbuementApi.close()
+    self.selectingItem = false
     if g_game.isOnline() then
       g_game.closeImbuingWindow()
     end
@@ -146,17 +149,15 @@ return function(context)
     end
   end
 
+  function imbuementApi.updateBalance()
+    self.window.contentPanel.gold.gold:setText(context.commaValue(context.getPlayerBalance()))
+  end
+
   function imbuementApi.onOpenImbuementWindow()
     self.ensureWindow()
     self:show()
 
-    local player = g_game.getLocalPlayer()
-    if player then
-      local bankGold = player:getResourceBalance(ResourceTypes.BANK_BALANCE) or 0
-      local inventoryGold = player:getResourceBalance(ResourceTypes.GOLD_EQUIPPED) or 0
-      local totalGold = bankGold + inventoryGold
-      self.window.contentPanel.gold.gold:setText(context.commaValue(totalGold))
-    end
+    self.updateBalance()
 
     self:toggleMenu("selectItemOrScroll")
   end
@@ -174,6 +175,7 @@ return function(context)
     end
 
     self:show()
+    self.updateBalance()
     self:toggleMenu("selectImbue")
     context.item.setup(itemId, tier, slots, activeSlots, availableImbuements, needItemsTable)
   end
@@ -190,12 +192,15 @@ return function(context)
       end
     end
 
+    self.updateBalance()
     self:toggleMenu("scrollImbue")
     context.scroll.setup(availableImbuements, needItemsTable)
   end
 
   function imbuementApi.onSelectItem()
     self:hide()
+    -- a janela some enquanto o jogador escolhe: o erro do servidor precisa aparecer mesmo assim
+    self.selectingItem = true
     context.selection:selectItem()
   end
 
@@ -204,7 +209,7 @@ return function(context)
   end
 
   function imbuementApi.onMessageDialog(type, content)
-    if type > imbuementApi.MessageDialog.ImbuingStationNotFound or not self.window or not self.window:isVisible() then
+    if type > imbuementApi.MessageDialog.ImbuingStationNotFound or not self.window or not (self.window:isVisible() or self.selectingItem) then
       return
     end
 

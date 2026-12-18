@@ -114,7 +114,7 @@ function scrollApi.selectImbuementWidget(widget, imbuement)
     local imbuementsDetails = self.window:recursiveGetChildById("imbuementsDetails")
     if imbuementsDetails then
         imbuementsDetails:setVisible(true)
-        imbuementsDetails:setText(imbuement.description or "")
+        imbuementsDetails:setText(context.translate(imbuement.description or ""))
     end
 
     local requiredItems = self.window:recursiveGetChildById("requiredItems")
@@ -141,9 +141,9 @@ function scrollApi.selectImbuementWidget(widget, imbuement)
                         if hovered then
                             local itemCount = self.needItems[source.item:getId()] or 0
                             if itemCount >= source.item:getCount() then
-                                itensDetails:setText(string.format("The imbuement you have selected requires %s.", source.description))
+                                itensDetails:setText(tr("The imbuement you have selected requires %s.", source.description))
                             else
-                                itensDetails:setText(string.format("The imbuement requires %s. Unfortunately you do not own the needed amount.", source.description))
+                                itensDetails:setText(tr("The imbuement requires %s. Unfortunately you do not own the needed amount.", source.description))
                             end
                         else
                             if itensDetails then
@@ -235,7 +235,7 @@ function scrollApi.onSelectImbuement(widget)
 
     local imbuementReqPanel = self.window:recursiveGetChildById("imbuementReqPanel")
     if imbuementReqPanel then
-        imbuementReqPanel.title:setText(string.format('Imbue Blank Scroll with "%s"', imbuement.name))
+        imbuementReqPanel.title:setText(tr('Imbue Blank Scroll with "%s"', imbuement.name))
     end
     local itensDetails = self.window:recursiveGetChildById("itensDetails")
     if itensDetails then

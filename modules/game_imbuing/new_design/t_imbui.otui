@@ -4,6 +4,11 @@ PickItemButton < UIButton
   anchors.top: parent.top
   anchors.left: parent.left
   image-source: /game_imbuing/new_design/images/pick-item-button
+  !text: tr('Pick Item')
+  text-align: bottom
+  text-offset: 0 -4
+  font: verdana-11px-rounded
+  color: #c0c0c0
   image-clip: 0 0 96 64
   @onClick: modules.game_imbuing.onSelectItem()
   $hover !pressed:
@@ -18,6 +23,11 @@ ScrollItemButton < UIButton
   anchors.left: itemButton.right
   margin-left: 6
   image-source: /game_imbuing/new_design/images/imbue-scroll-button
+  !text: tr('Imbue Scroll')
+  text-align: bottom
+  text-offset: 0 -4
+  font: verdana-11px-rounded
+  color: #c0c0c0
   image-clip: 0 0 96 64
   @onClick: modules.game_imbuing.onSelectScroll()
   $hover !pressed:
@@ -103,6 +113,11 @@ SelectItemOrScroll < UIWidget
     anchors.left: parent.left
     anchors.right: parent.right
     image-source: /game_imbuing/new_design/images/blocked-panels
+    !text: tr('Select Quality and Imbuement')
+    text-align: top
+    text-offset: 0 2
+    font: verdana-11px-rounded
+    color: #5d5d5d
     margin-top: 11
 
 SelectImbue < UIWidget
