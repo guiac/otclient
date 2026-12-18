@@ -608,7 +608,8 @@ void Map::removeUnawareThings()
                 for (const auto& tile : block.getTiles()) {
                     if (!tile) continue;
 
-                    const auto& pos = tile->getPosition();
+                    // cópia: block.remove() destrói o tile e a referência ficaria pendurada
+                    const auto pos = tile->getPosition();
                     if (isAwareOfPosition(pos, customAwareRange)) {
                         blockEmpty = false;
                         continue;
