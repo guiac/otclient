@@ -177,11 +177,14 @@ public:
     bool isMissile() const { return m_category == ThingCategoryMissile; }
     bool isCreature() const { return m_category == ThingCategoryCreature; }
 
-    bool hasTexture() const { return !m_textureData.empty() && m_textureData[0].source != nullptr; }
+    bool hasTexture() const { return !m_textureData.empty() && m_textureData[0].ready.load(); }
     const Timer getLastTimeUsage() const { return m_lastTimeUsage; }
 
     void unload() {
+        if (isLoading()) return; // outra thread ainda está carregando as fases
+
         for (auto& data : m_textureData) {
+            data.ready.store(false);
             data.source = nullptr;
         }
     }
@@ -215,8 +218,24 @@ private:
             Point offsets;
         };
 
+        // Publicação entre threads: quem carrega grava source e pos e só depois liga ready;
+        // quem desenha só lê os dois com ready ligado.
+        struct ReadyFlag
+        {
+            ReadyFlag() = default;
+            ReadyFlag(const ReadyFlag& other) : value(other.load()) {}
+            ReadyFlag& operator=(const ReadyFlag& other) { store(other.load()); return *this; }
+
+            bool load() const { return value.load(std::memory_order_acquire); }
+            void store(const bool v) { value.store(v, std::memory_order_release); }
+
+        private:
+            std::atomic_bool value{ false };
+        };
+
         TexturePtr source;
         std::vector<Pos> pos;
+        ReadyFlag ready;
     };
 
     uint32_t getSpriteIndex(int w, int h, int l, int x, int y, int z, int a) const;

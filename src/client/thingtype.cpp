@@ -826,7 +826,7 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
 
     auto& textureData = m_textureData[animationPhase];
 
-    if (textureData.source)
+    if (textureData.ready.load())
         return textureData.source;
 
     bool expected = false;
@@ -838,7 +838,7 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
         if (!async) {
             loadTexture(animationPhase);
             m_loading.store(false, std::memory_order_release);
-            return textureData.source;
+            return textureData.ready.load() ? textureData.source : m_textureNull;
         }
 
         auto action = [this] {
@@ -856,7 +856,7 @@ const TexturePtr& ThingType::getTexture(const int animationPhase)
 void ThingType::loadTexture(const int animationPhase)
 {
     auto& textureData = m_textureData[animationPhase];
-    if (textureData.source)
+    if (textureData.ready.load())
         return;
 
     // we don't need layers in common items, they will be pre-drawn
@@ -876,7 +876,7 @@ void ThingType::loadTexture(const int animationPhase)
 
     static Color maskColors[] = { Color::red, Color::green, Color::blue, Color::yellow };
 
-    textureData.pos.resize(indexSize);
+    std::vector<TextureData::Pos> pos(indexSize);
     for (int z = 0; z < m_numPatternZ; ++z) {
         for (int y = 0; y < m_numPatternY; ++y) {
             for (int x = 0; x < m_numPatternX; ++x) {
@@ -947,7 +947,7 @@ void ThingType::loadTexture(const int animationPhase)
                         }
                     }
 
-                    auto& posData = textureData.pos[frameIndex];
+                    auto& posData = pos[frameIndex];
                     posData.rects = { framePos + Point(m_size.width(), m_size.height()) * g_gameConfig.getSpriteSize() - Point(1), framePos };
                     for (int fx = framePos.x; fx < framePos.x + m_size.width() * g_gameConfig.getSpriteSize(); ++fx) {
                         for (int fy = framePos.y; fy < framePos.y + m_size.height() * g_gameConfig.getSpriteSize(); ++fy) {
@@ -975,8 +975,10 @@ void ThingType::loadTexture(const int animationPhase)
     if (m_opaque == -1)
         m_opaque = !fullImage->hasTransparentPixel();
 
+    textureData.pos = std::move(pos);
     textureData.source = std::make_shared<Texture>(fullImage, true, false);
     textureData.source->allowAtlasCache();
+    textureData.ready.store(true);
 }
 
 Size ThingType::getBestTextureDimension(int w, int h, const int count)
@@ -1072,7 +1074,9 @@ int ThingType::getExactHeight()
     if (m_exactHeight != 0)
         return m_exactHeight;
 
-    getTexture(0);
+    if (!getTexture(0)) // ainda carregando: as posições não existem
+        return m_size.height() * g_gameConfig.getSpriteSize();
+
     const int frameIndex = getTextureIndex(0, 0, 0, 0);
 
     const auto& textureDataPos = m_textureData[0].pos[frameIndex];

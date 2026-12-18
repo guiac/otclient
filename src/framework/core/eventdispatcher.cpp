@@ -169,8 +169,6 @@ void EventDispatcher::executeDeferEvents() {
 }
 
 void EventDispatcher::executeScheduledEvents() {
-    auto& threadScheduledTasks = getThreadTask()->scheduledEventList;
-
     auto it = m_scheduledEventList.begin();
     while (it != m_scheduledEventList.end()) {
         const auto& scheduledEvent = *it;
@@ -184,7 +182,7 @@ void EventDispatcher::executeScheduledEvents() {
         scheduledEvent->execute();
 
         if (scheduledEvent->nextCycle())
-            threadScheduledTasks.emplace_back(scheduledEvent);
+            pushThreadTask([&](const std::unique_ptr<ThreadTask>& thread) { thread->scheduledEventList.emplace_back(scheduledEvent); });
 
         ++it;
     }

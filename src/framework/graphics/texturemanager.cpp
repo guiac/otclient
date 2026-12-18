@@ -223,15 +223,23 @@ Matrix3 toMatrix(const Size& size, const bool upsideDown) {
 }
 
 const Matrix3* TextureManager::getMatrixById(uint16_t id) {
+    std::shared_lock l(m_matrixCache.mutex);
     return id < m_matrixCache.objects.size() ? m_matrixCache.objects[id].get() : nullptr;
 }
 
 uint16_t TextureManager::getMatrixId(const Size& size, bool upsidedown) {
     const uint64_t hash = (static_cast<uint64_t>(size.height()) << 33) | (static_cast<uint64_t>(size.width()) << 1) | (upsidedown ? 1 : 0);
-    auto it = m_matrixCache.indexMap.find(hash);
-    if (it != m_matrixCache.indexMap.end()) {
-        return it->second;
+    {
+        std::shared_lock l(m_matrixCache.mutex);
+        const auto it = m_matrixCache.indexMap.find(hash);
+        if (it != m_matrixCache.indexMap.end())
+            return it->second;
     }
+
+    std::unique_lock l(m_matrixCache.mutex);
+    // outra thread pode ter criado entre as duas travas
+    if (const auto it = m_matrixCache.indexMap.find(hash); it != m_matrixCache.indexMap.end())
+        return it->second;
 
     const auto id = m_matrixCache.objects.size();
     m_matrixCache.indexMap[hash] = id;
