@@ -321,7 +321,8 @@ void CocoaWindow::terminate()
 
 void CocoaWindow::move(const Point& pos)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, pos] { @autoreleasepool {
         if (!m_window) return;
 
         NSScreen* screen = [m_window screen];
@@ -333,12 +334,13 @@ void CocoaWindow::move(const Point& pos)
         frame.origin.y = screenFrame.size.height - pos.y - frame.size.height;
 
         [m_window setFrame:frame display:YES];
-    }
+    }});
 }
 
 void CocoaWindow::resize(const Size& size)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, size] { @autoreleasepool {
         if (!m_window) return;
 
         NSRect frame = [m_window frame];
@@ -349,12 +351,13 @@ void CocoaWindow::resize(const Size& size)
         frame.size.height = size.height() + titleBarHeight;
 
         [m_window setFrame:frame display:YES];
-    }
+    }});
 }
 
 void CocoaWindow::show()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         if (!m_window) {
             g_logger.info("CocoaWindow::show() - m_window is nil!");
             return;
@@ -379,21 +382,23 @@ void CocoaWindow::show()
 
         m_visible = true;
         g_logger.info("CocoaWindow::show() - done, visible={}", m_visible);
-    }
+    }});
 }
 
 void CocoaWindow::hide()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         if (!m_window) return;
         [m_window orderOut:nil];
         m_visible = false;
-    }
+    }});
 }
 
 void CocoaWindow::maximize()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         if (!m_window) return;
 
         if (!m_maximized) {
@@ -401,7 +406,7 @@ void CocoaWindow::maximize()
             [m_window zoom:nil];
             m_maximized = true;
         }
-    }
+    }});
 }
 
 void CocoaWindow::poll()
@@ -430,66 +435,74 @@ void CocoaWindow::swapBuffers()
 
 void CocoaWindow::showMouse()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         if (m_cursorHidden) {
             [NSCursor unhide];
             m_cursorHidden = false;
         }
-    }
+    }});
 }
 
 void CocoaWindow::hideMouse()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         if (!m_cursorHidden) {
             [NSCursor hide];
             m_cursorHidden = true;
         }
-    }
+    }});
 }
 
 void CocoaWindow::setMouseCursor(int cursorId)
 {
-    @autoreleasepool {
-        if (cursorId >= 0 && cursorId < static_cast<int>(m_cursors.size())) {
-            m_currentCursor = m_cursors[cursorId];
-            [m_currentCursor set];
-        }
-    }
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    if (cursorId < 0 || cursorId >= static_cast<int>(m_cursors.size()))
+        return;
+
+    g_mainDispatcher.addEvent([this, cursor = m_cursors[cursorId]] { @autoreleasepool {
+        m_currentCursor = cursor;
+        [m_currentCursor set];
+    }});
 }
 
 void CocoaWindow::restoreMouseCursor()
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this] { @autoreleasepool {
         m_currentCursor = m_defaultCursor;
         [m_currentCursor set];
-    }
+    }});
 }
 
 void CocoaWindow::setTitle(std::string_view title)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, title = std::string{ title }] { @autoreleasepool {
         if (!m_window) return;
         NSString* nsTitle = [[NSString alloc] initWithBytes:title.data()
                                                      length:title.size()
                                                    encoding:NSUTF8StringEncoding];
         [m_window setTitle:nsTitle];
-    }
+    }});
 }
 
 void CocoaWindow::setMinimumSize(const Size& minimumSize)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, minimumSize] { @autoreleasepool {
         m_minimumSize = minimumSize;
         if (m_window) {
             [m_window setMinSize:NSMakeSize(minimumSize.width(), minimumSize.height())];
         }
-    }
+    }});
 }
 
 void CocoaWindow::setFullscreen(bool fullscreen)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, fullscreen] { @autoreleasepool {
         if (!m_window) return;
 
         if (fullscreen != m_fullscreen) {
@@ -499,23 +512,25 @@ void CocoaWindow::setFullscreen(bool fullscreen)
             [m_window toggleFullScreen:nil];
             m_fullscreen = fullscreen;
         }
-    }
+    }});
 }
 
 void CocoaWindow::setVerticalSync(bool enable)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, enable] { @autoreleasepool {
         if (m_glContext) {
             GLint swapInterval = enable ? 1 : 0;
             [m_glContext setValues:&swapInterval forParameter:NSOpenGLContextParameterSwapInterval];
             m_vsync = enable;
         }
-    }
+    }});
 }
 
 void CocoaWindow::setIcon(const std::string& file)
 {
-    @autoreleasepool {
+    // AppKit só aceita a janela na thread principal (o Lua roda na de eventos)
+    g_mainDispatcher.addEvent([this, file] { @autoreleasepool {
         auto image = Image::load(file);
         if (!image) {
             g_logger.traceError("unable to load icon {}", file);
@@ -547,7 +562,7 @@ void CocoaWindow::setIcon(const std::string& file)
         NSImage* nsImage = [[NSImage alloc] initWithSize:sizeInPoints];
         [nsImage addRepresentation:rep];
         [NSApp setApplicationIconImage:nsImage];
-    }
+    }});
 }
 
 void CocoaWindow::setClipboardText(std::string_view text)
