@@ -38,7 +38,7 @@
       <div class="content">
         <div *if="self.currentTab == 'fusion'" class="transfer-container">
           <div class="transfer-select-container">
-            <span class="transfer-header">Select Item For Fusion</span>
+            <span class="transfer-header">{{tr('Select Item For Fusion')}}</span>
             <div class="transfer-select-wrapper">
               <div
                 class="transfer-select-donnor-container"
@@ -106,7 +106,7 @@
                     *checked="self.fusion.isConvergence"
                     onchange="self:toggleConvergence(false)"
                   /><label style="margin-left: 2px" for="fusion_convergence"
-                    >Convergence</label
+                    >{{tr('Convergence')}}</label
                   >
                 </div>
               </div>
@@ -254,7 +254,7 @@
                   onhover="self:handleDescription('fusion-improve-chance')"
                 >
                   <div class="fusion-buttons-text-container">
-                    <span>Success Rate:</span>
+                    <span>{{tr('Success Rate:')}}</span>
                     <span
                       class="fusion-text-chance"
                       *color="self:getColor('improve-chance')"
@@ -268,7 +268,7 @@
                       onclick="self.fusion.exaltedCoreImprovements('improve-chance')"
                       *disabled="self.currentExaltedCores <= 0 or self.fusion.reduceTierLossChecked and self.currentExaltedCores == 1"
                     >
-                      Improve to 65%
+                      {{tr('Improve to 65%%')}}
                     </button>
                     <div class="fusion-text-chance-cost">
                       <p *color="self:getColor('improve-chance-cost')" style="padding-left: -10px;">1</p>
@@ -287,7 +287,7 @@
                   onhover="self:handleDescription('fusion-reduce-loss')"
                 >
                   <div class="fusion-buttons-text-container">
-                    <span>Tier Loss:</span>
+                    <span>{{tr('Tier Loss:')}}</span>
                     <span
                       class="fusion-text-chance"
                       style="margin-left: 50px"
@@ -303,7 +303,7 @@
                       style="width: 98px"
                       *disabled="self.currentExaltedCores <= 0 or self.fusion.chanceImprovedChecked and self.currentExaltedCores == 1"
                     >
-                      Reduce to 50%
+                      {{tr('Reduce to 50%%')}}
                     </button>
                     <div class="fusion-text-chance-cost">
                       <p *color="self:getColor('reduce-loss-cost')" style="padding-left: -10px;">1</p>
@@ -431,7 +431,7 @@
         </div>
         <div *if="self.currentTab == 'transfer'" class="transfer-container">
           <div class="transfer-select-container">
-            <span class="transfer-header">Select Items for the Transfer</span>
+            <span class="transfer-header">{{tr('Select Items for the Transfer')}}</span>
             <div class="transfer-select-wrapper">
               <div
                 class="transfer-select-donnor-container"
@@ -503,7 +503,7 @@
                     *checked="self.transfer.isConvergence"
                     onchange="self:toggleConvergence(true)"
                   /><label style="margin-left: 2px" for="transfer_convergence"
-                    >Convergence</label
+                    >{{tr('Convergence')}}</label
                   >
                 </div>
               </div>
@@ -742,7 +742,7 @@
         <div *if="self.currentTab == 'conversion'" class="conversion-container">
           <div class="conversion-wrapper">
             <div class="conversion-column">
-              <div class="conversion-column-header"><p>Convert Dust</p></div>
+              <div class="conversion-column-header"><p>{{tr('Convert Dust')}}</p></div>
               <div class="conversion-column-img">
                 <div
                   class="conversion-column-item-container"
@@ -786,7 +786,7 @@
               </div>
             </div>
             <div class="conversion-column" style="margin-left: 6px">
-              <div class="conversion-column-header"><p>Convert Slivers</p></div>
+              <div class="conversion-column-header"><p>{{tr('Convert Slivers')}}</p></div>
               <div class="conversion-column-img">
                 <div
                   class="conversion-column-item-container"
@@ -834,7 +834,7 @@
             </div>
             <div class="conversion-column" style="margin-left: 6px">
               <div class="conversion-column-header">
-                <p>Increase Dust Limit</p>
+                <p>{{tr('Increase Dust Limit')}}</p>
               </div>
               <div class="conversion-column-img">
                 <div
@@ -889,9 +889,9 @@
               <table class="history-table">
                 <thead style="background-color: #363636; width: 500px">
                   <tr>
-                    <th style="width: 145px">Date</th>
-                    <th style="width: 85px">Action</th>
-                    <th style="width: 235px">Details</th>
+                    <th style="width: 145px">{{tr('Date')}}</th>
+                    <th style="width: 85px">{{tr('Action')}}</th>
+                    <th style="width: 235px">{{tr('Details')}}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -914,7 +914,7 @@
                 class="history-footer-previous"
                 onclick="self.history.onHistoryPreviousPage()"
               >
-                Previous Page
+                {{tr('Previous Page')}}
               </button>
               <div class="history-page-label">
                 <span
@@ -927,7 +927,7 @@
                 class="history-footer-next"
                 onclick="self.history.onHistoryNextPage()"
               >
-                Next Page
+                {{tr('Next Page')}}
               </button>
             </div>
           </div>
@@ -973,7 +973,7 @@
             />
           </div>
         </div>
-        <button class="close-btn" onclick="self:hide()">Close</button>
+        <button class="close-btn" onclick="self:hide()">{{tr('Close')}}</button>
       </div>
     </window>
     <window
