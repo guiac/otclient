@@ -201,7 +201,11 @@ void Application::close()
 void Application::restart()
 {
     g_lua.callGlobalField<bool>("g_app", "onRestart");
+#ifdef ANDROID
+    g_androidManager.restartApp();
+#else
     g_platform.spawnProcess(g_resources.getBinaryPath(), m_startupArgs);
+#endif
     exit();
 }
 
@@ -209,6 +213,8 @@ std::string Application::getOs()
 {
 #if defined(WIN32)
     return "windows";
+#elif defined(OTCLIENT_IOS)
+    return "ios";
 #elif defined(__APPLE__)
     return "mac";
 #elif __linux

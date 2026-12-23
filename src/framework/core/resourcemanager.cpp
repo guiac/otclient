@@ -30,6 +30,9 @@
 #include "framework/net/protocolhttp.h"
 #include "framework/platform/platform.h"
 #include "framework/util/crypt.h"
+#ifdef OTCLIENT_IOS
+#include "framework/platform/ioswindow.h"
+#endif
 
 #ifndef USE_PRECOMPILED_HEADERS
 #include <array>
@@ -759,6 +762,8 @@ std::string ResourceManager::getBaseDir()
 {
 #ifdef ANDROID
     return g_androidManager.getAppBaseDir();
+#elif defined(OTCLIENT_IOS)
+    return iosBaseDir();
 #else
     return PHYSFS_getBaseDir();
 #endif
@@ -768,6 +773,8 @@ std::string ResourceManager::getUserDir()
 {
 #ifdef ANDROID
     return getBaseDir() + "/";
+#elif defined(OTCLIENT_IOS)
+    return getBaseDir();
 #elif defined(__EMSCRIPTEN__)
     return "/user/";
 #else
@@ -1229,7 +1236,7 @@ void ResourceManager::updateFiles(const std::set<std::string>& files) {
 
 void ResourceManager::updateExecutable(std::string fileName)
 {
-#if defined(ANDROID) || defined(FREE_VERSION)
+#if defined(ANDROID) || defined(OTCLIENT_IOS) || defined(FREE_VERSION)
     g_logger.fatal("Executable cannot be updated on android or in free version");
 #else
     if (fileName.size() <= 2) {
@@ -1265,7 +1272,7 @@ void ResourceManager::updateExecutable(std::string fileName)
 }
 
 bool ResourceManager::launchCorrect(const std::vector<std::string>& args) { // curently works only on windows
-#if (defined(ANDROID) || defined(FREE_VERSION))
+#if (defined(ANDROID) || defined(OTCLIENT_IOS) || defined(FREE_VERSION))
     return false;
 #else
     const auto normalizeName = [](std::string name) {

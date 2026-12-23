@@ -27,6 +27,8 @@
 #include <framework/global.h>
 #include <framework/graphics/declarations.h>
 
+#include <mutex>
+
  // Forward declaration
 class Color;
 
@@ -135,6 +137,12 @@ public:
 
     void addKeyListener(std::function<void(const InputEvent&)> listener) { m_keyListeners.push_back(listener); }
 
+    // Touch screens: a finger that goes down inside the pad belongs to the on-screen joystick until it is lifted and never
+    // becomes a mouse event, so the player walks with one thumb and plays with the other
+    void setTouchPad(const Rect& rect);
+    bool isTouchPadPressed();
+    Point getTouchPadPosition();
+
     void setKeyDelay(const Fw::Key key, const uint8_t delay) { if (key < Fw::KeyLast) m_keyInfo[key].delay = delay; }
 
 protected:
@@ -144,6 +152,10 @@ protected:
     virtual void onDisplayDensityChanged(float /*newDensity*/) {}
 
     void updateUnmaximizedCoords();
+
+    enum class TouchAction { Down, Move, Up };
+    // pos in interface pixels. Tap = left click, tap longer than half a second = right click
+    void processTouch(TouchAction action, int finger, const Point& pos);
 
     void processKeyDown(Fw::Key keyCode);
     void processKeyUp(Fw::Key keyCode);
@@ -176,6 +188,17 @@ protected:
     OnInputEventCallback m_onInputEvent;
 
     std::vector<std::function<void(const InputEvent&)>> m_keyListeners;
+
+private:
+    std::mutex m_touchPadMutex; // read by Lua, written by the thread that polls the window
+    Rect m_touchPad;
+    Point m_touchPadPos;
+    int m_touchPadFinger{ -1 };
+
+    int m_mouseFinger{ -1 }; // the engine has a single pointer: the first finger outside the pad owns it
+    Point m_touchPressPos;
+    ticks_t m_touchPressTicks{ 0 };
+    bool m_touchDragging{ false };
 };
 
 extern PlatformWindow& g_window;

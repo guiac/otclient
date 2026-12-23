@@ -31,6 +31,10 @@
 
 #include <sys/stat.h>
 
+#ifdef OTCLIENT_IOS
+#include "ioswindow.h"
+#include <filesystem>
+#endif
 #ifdef ANDROID
 #include <errno.h>
 #else
@@ -41,7 +45,9 @@ void Platform::init(std::vector<std::string>& args)
 {
     processArgs(args);
 
-#ifdef __APPLE__
+#ifdef OTCLIENT_IOS
+    setDevice({ Mobile, iOS });
+#elif defined(__APPLE__)
     #include "TargetConditionals.h"
     #if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || (defined(TARGET_OS_SIMULATOR) && TARGET_OS_SIMULATOR)
         setDevice({ Mobile, iOS });
@@ -62,6 +68,9 @@ void Platform::processArgs(std::vector<std::string>& /*args*/)
 
 bool Platform::spawnProcess(std::string process, const std::vector<std::string>& args)
 {
+#ifdef OTCLIENT_IOS
+    return false; // iOS does not let an app start another process
+#else
     struct stat sts;
     if(stat(process.c_str(), &sts) == -1 && errno == ENOENT)
         return false;
@@ -83,6 +92,7 @@ bool Platform::spawnProcess(std::string process, const std::vector<std::string>&
     }
 
     return true;
+#endif
 }
 
 int Platform::getProcessId()
@@ -118,7 +128,12 @@ std::string Platform::getCurrentDir()
 
 bool Platform::copyFile(std::string from, std::string to)
 {
+#ifdef OTCLIENT_IOS // system() does not exist on iOS
+    std::error_code ec;
+    return std::filesystem::copy_file(from, to, std::filesystem::copy_options::overwrite_existing, ec);
+#else
     return system(fmt::format("/bin/cp '{}' '{}'", from, to).c_str()) == 0;
+#endif
 }
 
 bool Platform::fileExists(std::string file)
@@ -148,7 +163,10 @@ bool Platform::openUrl(std::string url, bool now)
         url.insert(0, "http://");
 
     const auto& action = [url] {
-#if defined(__APPLE__)
+#if defined(OTCLIENT_IOS)
+        iosOpenUrl(url);
+        return true;
+#elif defined(__APPLE__)
         return system(fmt::format("open {}", url).c_str()) == 0;
 #else
         return system(fmt::format("xdg-open {}", url).c_str()) == 0;
@@ -166,7 +184,11 @@ bool Platform::openUrl(std::string url, bool now)
 bool Platform::openDir(std::string path, bool now)
 {
     const auto& action = [path] {
+#ifdef OTCLIENT_IOS
+        return false;
+#else
         return system(fmt::format("xdg-open {}", path).c_str()) == 0;
+#endif
     };
 	
     if(now)

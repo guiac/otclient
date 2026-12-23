@@ -37,6 +37,24 @@
 #ifdef ANDROID
 #include <framework/platform/androidmanager.h>
 #endif
+#ifdef OTCLIENT_IOS
+#include <framework/platform/ioswindow.h>
+#endif
+
+#ifdef ANDROID
+namespace {
+    // the preview above the keyboard must not show a password
+    std::string keyboardPreview(const std::string_view text, const bool hidden)
+    {
+        return hidden ? std::string(text.size(), '*') : std::string(text);
+    }
+}
+#endif
+
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+// The field that opened the keyboard: when the focus moves to another field, the old one must not close it
+static const UITextEdit* keyboardField = nullptr;
+#endif
 
 UITextEdit::UITextEdit()
 {
@@ -1353,6 +1371,28 @@ void UITextEdit::onGeometryChange(const Rect& oldRect, const Rect& newRect)
     UIWidget::onGeometryChange(oldRect, newRect);
 }
 
+void UITextEdit::closeKeyboard() const
+{
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    if (keyboardField != this)
+        return;
+    keyboardField = nullptr;
+#ifdef ANDROID
+    g_androidManager.hideInputPreview();
+    g_androidManager.hideKeyboard();
+#else
+    g_iosWindow.hideKeyboard();
+#endif
+#endif
+}
+
+void UITextEdit::onVisibilityChange(const bool visible)
+{
+    if (!visible) // the window closed with the field still focused
+        closeKeyboard();
+    UIWidget::onVisibilityChange(visible);
+}
+
 void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
 {
     if (focused) {
@@ -1371,19 +1411,22 @@ void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
 #ifdef ANDROID
         // Only show keyboard on user interaction (mouse/touch), not programmatic focus
         if (getProp(PropEditable) && reason == Fw::MouseFocusReason) {
+            keyboardField = this;
             g_androidManager.showKeyboardSoft();
-            // TODO: widget rect is passed for future smart toolbar positioning
-            // (toolbar tries above/below/left/right of the input before falling back to above-keyboard)
+            // the widget rect lets the platform lift the screen when the keyboard would cover the field
             const auto& rect = getRect();
-            g_androidManager.showInputPreview(getText(), rect.x(), rect.y(), rect.width(), rect.height());
+            g_androidManager.showInputPreview(keyboardPreview(getText(), isTextHidden()), rect.x(), rect.y(), rect.width(), rect.height());
+        }
+#elif defined(OTCLIENT_IOS)
+        if (getProp(PropEditable) && reason == Fw::MouseFocusReason) {
+            keyboardField = this;
+            g_iosWindow.showKeyboard(getRect());
         }
 #endif
     } else if (getProp(PropSelectable))
         clearSelection();
-#ifdef ANDROID
-    if (!focused && getProp(PropEditable))
-        g_androidManager.hideInputPreview();
-#endif
+    if (!focused)
+        closeKeyboard();
     UIWidget::onFocusChange(focused, reason);
 }
 
@@ -1639,9 +1682,15 @@ bool UITextEdit::onMousePress(const Point& mousePos, const Fw::MouseButton butto
     if (button == Fw::MouseLeftButton) {
 #ifdef ANDROID
         if (getProp(PropEditable)) {
+            keyboardField = this;
             g_androidManager.showKeyboardSoft();
             const auto& rect = getRect();
-            g_androidManager.showInputPreview(getText(), rect.x(), rect.y(), rect.width(), rect.height());
+            g_androidManager.showInputPreview(keyboardPreview(getText(), isTextHidden()), rect.x(), rect.y(), rect.width(), rect.height());
+        }
+#elif defined(OTCLIENT_IOS)
+        if (getProp(PropEditable)) {
+            keyboardField = this;
+            g_iosWindow.showKeyboard(getRect());
         }
 #endif
         const int pos = getTextPos(mousePos);
@@ -1760,7 +1809,7 @@ void UITextEdit::onTextChange(const std::string_view text, const std::string_vie
     UIWidget::onTextChange(text, oldText);
 #ifdef ANDROID
     if (getProp(PropEditable) && isActive())
-        g_androidManager.updateInputPreview(std::string(text));
+        g_androidManager.updateInputPreview(keyboardPreview(text, isTextHidden()));
 #endif
 }
 

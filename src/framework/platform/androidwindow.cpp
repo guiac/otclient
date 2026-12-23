@@ -55,21 +55,6 @@ AndroidWindow::KeyCode AndroidWindow::NativeEvent::getKeyCodeFromInt(int keyCode
     }
 }
 
-AndroidWindow::EventType AndroidWindow::NativeEvent::getEventTypeFromInt(int actionType) {
-    switch (actionType) {
-        case 0:
-            return TOUCH_DOWN;
-        case 1:
-            return TOUCH_UP;
-        case 2:
-            return TOUCH_MOTION;
-        case 3:
-            return TOUCH_LONGPRESS;
-        default:
-            return EVENT_UNDEFINED;
-    }
-}
-
 void AndroidWindow::internalInitGL() {
     internalCheckGL();
     internalChooseGL();
@@ -202,28 +187,39 @@ void AndroidWindow::terminate() {
 void AndroidWindow::poll() {
     handleNativeEvents();
 
-    while( !m_events.empty() ) {
-        m_currentEvent = m_events.front();
+    std::queue<NativeEvent> events;
+    {
+        std::scoped_lock lock(m_eventsMutex);
+        events.swap(m_events);
+    }
 
-        switch( m_currentEvent.type ) {
+    const auto touch = [this](const TouchAction action) {
+        processTouch(action, m_currentEvent.finger, Point(m_currentEvent.x / m_displayDensity, m_currentEvent.y / m_displayDensity));
+    };
+
+    while (!events.empty()) {
+        m_currentEvent = events.front();
+        events.pop();
+
+        switch (m_currentEvent.type) {
             case TEXTINPUT:
                 processTextInput();
                 break;
             case TOUCH_DOWN:
-            case TOUCH_LONGPRESS:
+                touch(TouchAction::Down);
+                break;
             case TOUCH_UP:
-                processFingerDownAndUp();
+                touch(TouchAction::Up);
                 break;
             case TOUCH_MOTION:
-                processFingerMotion();
+                touch(TouchAction::Move);
+                break;
             case KEY_DOWN:
             case KEY_UP:
             case EVENT_UNDEFINED:
                 processKeyDownOrUp();
                 break;
         }
-
-        m_events.pop();
     }
 
     fireKeysPress();
@@ -256,63 +252,6 @@ void AndroidWindow::processTextInput() {
         m_inputEvent.keyText = text;
         m_onInputEvent(m_inputEvent);
     }
-}
-
-void AndroidWindow::processFingerDownAndUp() {
-    bool isTouchdown = m_currentEvent.type == TOUCH_DOWN;
-
-    Fw::MouseButton mouseButton = Fw::MouseLeftButton;
-
-    m_inputEvent.reset();
-    m_inputEvent.type = (isTouchdown) ? Fw::MousePressInputEvent : Fw::MouseReleaseInputEvent;
-    m_inputEvent.mouseButton = mouseButton;
-
-    if (isTouchdown) {
-        m_lastPress = g_clock.millis();
-        m_mouseButtonStates |= 1 << mouseButton;
-    } else if (m_currentEvent.type == TOUCH_UP) {
-        if (!m_isDragging && stdext::millis() > m_lastPress + 500) {
-            // Long-press: remap to right-click and clear left button state
-            m_mouseButtonStates &= ~(1 << Fw::MouseLeftButton);
-            mouseButton = Fw::MouseRightButton;
-            m_inputEvent.mouseButton = mouseButton;
-        }
-        m_isDragging = false;
-        g_dispatcher.addEvent([this, mouseButton] { m_mouseButtonStates &= ~(1 << mouseButton); });
-    }
-
-    handleInputEvent();
-}
-
-void AndroidWindow::processFingerMotion() {
-    static Point lastMousePos(-1, -1);
-    static const int dragThreshold = 15; // Increased for touch (was 5, too sensitive)
-
-    m_inputEvent.reset();
-    m_inputEvent.type = Fw::MouseMoveInputEvent;
-
-    Point newMousePos(m_currentEvent.x / m_displayDensity, m_currentEvent.y / m_displayDensity);
-
-    if (lastMousePos.x != -1 && lastMousePos.y != -1) {
-        int dx = std::abs(newMousePos.x - lastMousePos.x);
-        int dy = std::abs(newMousePos.y - lastMousePos.y);
-
-        if (dx > dragThreshold || dy > dragThreshold) {
-            m_isDragging = true;
-        }
-    }
-    lastMousePos = newMousePos;
-
-    handleInputEvent();
-}
-
-void AndroidWindow::handleInputEvent() {
-    Point newMousePos(m_currentEvent.x / m_displayDensity, m_currentEvent.y / m_displayDensity);
-    m_inputEvent.mouseMoved = newMousePos - m_inputEvent.mousePos;
-    m_inputEvent.mousePos = newMousePos;
-
-    if (m_onInputEvent)
-        m_onInputEvent(m_inputEvent);
 }
 
 void AndroidWindow::swapBuffers() {
@@ -402,32 +341,31 @@ void AndroidWindow::onDisplayDensityChanged(float newDensity) {
     m_hasBaseDisplayDensity = true;
 }
 
-void AndroidWindow::onNativeTouch(int actionType,
-                                  uint32_t pointerIndex,
-                                  GameActivityMotionEvent* motionEvent) {
-    float x = GameActivityPointerAxes_getX(&motionEvent->pointers[pointerIndex]);
-    float y = GameActivityPointerAxes_getY(&motionEvent->pointers[pointerIndex]);
+void AndroidWindow::onNativeTouch(const EventType type, const uint32_t pointerIndex, GameActivityMotionEvent* motionEvent) {
+    const auto& pointer = motionEvent->pointers[pointerIndex];
+    pushEvent(NativeEvent(type, GameActivityPointerAxes_getX(&pointer), GameActivityPointerAxes_getY(&pointer), pointer.id));
+}
 
-    EventType type = NativeEvent::getEventTypeFromInt(actionType);
-
-    m_events.push(NativeEvent(type, x, y));
+void AndroidWindow::pushEvent(NativeEvent event) {
+    std::scoped_lock lock(m_eventsMutex);
+    m_events.push(std::move(event));
 }
 
 void AndroidWindow::onNativeKeyDown( int keyCode ) {
     KeyCode key = NativeEvent::getKeyCodeFromInt(keyCode);
 
-    m_events.push(NativeEvent(KEY_DOWN, key));
+    pushEvent(NativeEvent(KEY_DOWN, key));
 }
 
 void AndroidWindow::onNativeKeyUp( int keyCode ) {
     KeyCode key = NativeEvent::getKeyCodeFromInt(keyCode);
 
-    m_events.push(NativeEvent(KEY_UP, key));
+    pushEvent(NativeEvent(KEY_UP, key));
 }
 
 void AndroidWindow::nativeCommitText(jstring jString) {
     std::string text = g_androidManager.getStringFromJString(jString);
-    m_events.push(NativeEvent(TEXTINPUT, text));
+    pushEvent(NativeEvent(TEXTINPUT, text));
 }
 
 void AndroidWindow::handleNativeEvents() {
@@ -526,31 +464,26 @@ void AndroidWindow::processNativeInputEvents() {
         for (uint64_t i = 0; i < inputBuffer->motionEventsCount; ++i) {
             auto* motionEvent = &inputBuffer->motionEvents[i];
             const int action = motionEvent->action;
-            const int actionMasked = action & AMOTION_EVENT_ACTION_MASK;
-            uint32_t pointerIndex = GAMEACTIVITY_MAX_NUM_POINTERS_IN_MOTION_EVENT;
+            const uint32_t pointerIndex = (action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
 
-            switch (actionMasked) {
-                case AMOTION_EVENT_ACTION_UP:
+            switch (action & AMOTION_EVENT_ACTION_MASK) {
                 case AMOTION_EVENT_ACTION_DOWN:
-                    pointerIndex = 0;
-                    break;
-                case AMOTION_EVENT_ACTION_POINTER_UP:
                 case AMOTION_EVENT_ACTION_POINTER_DOWN:
-                    pointerIndex = ((action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)
-                            >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
+                    onNativeTouch(TOUCH_DOWN, pointerIndex, motionEvent);
                     break;
-                case AMOTION_EVENT_ACTION_MOVE: {
-                    for (uint32_t innerPointerIndex = 0; innerPointerIndex < motionEvent->pointerCount; innerPointerIndex++) {
-                        onNativeTouch(actionMasked, innerPointerIndex, motionEvent);
-                    }
+                case AMOTION_EVENT_ACTION_UP:
+                case AMOTION_EVENT_ACTION_POINTER_UP:
+                    onNativeTouch(TOUCH_UP, pointerIndex, motionEvent);
+                    break;
+                case AMOTION_EVENT_ACTION_MOVE:
+                case AMOTION_EVENT_ACTION_CANCEL: { // cancel: the system took the gesture, every finger is gone
+                    const auto type = (action & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_MOVE ? TOUCH_MOTION : TOUCH_UP;
+                    for (uint32_t index = 0; index < motionEvent->pointerCount; ++index)
+                        onNativeTouch(type, index, motionEvent);
                     break;
                 }
                 default:
                     break;
-            }
-
-            if (pointerIndex != GAMEACTIVITY_MAX_NUM_POINTERS_IN_MOTION_EVENT) {
-                onNativeTouch(actionMasked, pointerIndex, motionEvent);
             }
         }
         android_app_clear_motion_events(inputBuffer);

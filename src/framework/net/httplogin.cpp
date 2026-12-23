@@ -33,6 +33,7 @@
 #include <framework/core/asyncdispatcher.h>
 #include <framework/core/eventdispatcher.h>
 #include <framework/core/logger.h>
+#include <framework/core/resourcemanager.h>
 #include <nlohmann/json.hpp>
 #include <cctype>
 #include <spdlog/spdlog.h>
@@ -380,9 +381,14 @@ LoginHttp::HttpResponse LoginHttp::loginHttpsJson(const std::string& host,
     client.set_logger(
         [this](const auto& req, const auto& res) { LoginHttp::Logger(req, res); });
 
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    // phones live on public Wi-Fi: never send the password to a server whose certificate does not check out
+    client.set_ca_cert_path(g_resources.getWorkDir() + "cacert.pem");
+#else
     client.set_ca_cert_path("./cacert.pem");
     client.enable_server_certificate_verification(false);
     client.enable_server_hostname_verification(false);
+#endif
 
     json body = {
         {"email", email},

@@ -1,0 +1,51 @@
+{
+  "name": "otclient-ios",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "asio",
+    "abseil",
+    "cpp-httplib",
+    "cppcodec",
+    "liblzma",
+    "libarchive",
+    "libobfuscate",
+    "libogg",
+    {
+      "name": "libpng",
+      "features": [
+        "apng"
+      ]
+    },
+    "libvorbis",
+    "nlohmann-json",
+    "openal-soft",
+    "openssl",
+    "parallel-hashmap",
+    "physfs",
+    "protobuf",
+    "pugixml",
+    "stduuid",
+    "stb",
+    "zlib",
+    "bshoshany-thread-pool",
+    "fmt",
+    "ixwebsocket",
+    "spdlog",
+    "utfcpp",
+    "freetype",
+    {
+      "name": "inih",
+      "features": [
+        "cpp"
+      ]
+    },
+    "luajit",
+    {
+      "name": "angle",
+      "features": [
+        "metal"
+      ]
+    }
+  ],
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489"
+}

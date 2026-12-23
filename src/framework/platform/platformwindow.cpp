@@ -23,6 +23,8 @@
 #include "platformwindow.h"
 
 #include "framework/core/clock.h"
+#include "framework/core/eventdispatcher.h"
+#include "framework/stdext/time.h"
 #include "framework/graphics/image.h"
 
 #ifdef WIN32
@@ -31,6 +33,9 @@ WIN32Window window;
 #elif defined ANDROID
 #include "androidwindow.h"
 AndroidWindow window;
+#elif defined OTCLIENT_IOS
+#include "ioswindow.h"
+IosWindow window;
 #elif defined __EMSCRIPTEN__
 #include "browserwindow.h"
 BrowserWindow window;
@@ -74,6 +79,78 @@ void PlatformWindow::setTitleBarColor(float r, float g, float b)
 void PlatformWindow::setTitleBarColorRGB(uint8_t r, uint8_t g, uint8_t b)
 {
     setTitleBarColor(Color(r, g, b));
+}
+
+void PlatformWindow::setTouchPad(const Rect& rect)
+{
+    std::scoped_lock lock(m_touchPadMutex);
+    m_touchPad = rect;
+    if (!rect.isValid())
+        m_touchPadFinger = -1;
+}
+
+bool PlatformWindow::isTouchPadPressed()
+{
+    std::scoped_lock lock(m_touchPadMutex);
+    return m_touchPadFinger != -1;
+}
+
+Point PlatformWindow::getTouchPadPosition()
+{
+    std::scoped_lock lock(m_touchPadMutex);
+    return m_touchPadPos;
+}
+
+void PlatformWindow::processTouch(const TouchAction action, const int finger, const Point& pos)
+{
+    constexpr int dragThreshold = 15;
+    constexpr int longPressMs = 500;
+
+    {
+        std::scoped_lock lock(m_touchPadMutex);
+        if (action == TouchAction::Down && m_touchPadFinger == -1 && m_touchPad.isValid() && m_touchPad.contains(pos))
+            m_touchPadFinger = finger;
+        if (finger == m_touchPadFinger) {
+            m_touchPadPos = pos;
+            if (action == TouchAction::Up)
+                m_touchPadFinger = -1;
+            return;
+        }
+    }
+
+    if (action == TouchAction::Down && m_mouseFinger == -1)
+        m_mouseFinger = finger;
+    if (finger != m_mouseFinger)
+        return;
+
+    m_inputEvent.reset();
+    auto button = Fw::MouseLeftButton;
+    if (action == TouchAction::Down) {
+        m_touchPressTicks = stdext::millis();
+        m_touchPressPos = pos;
+        m_touchDragging = false;
+        m_mouseButtonStates |= 1 << Fw::MouseLeftButton;
+        m_inputEvent.type = Fw::MousePressInputEvent;
+    } else if (action == TouchAction::Move) {
+        if (std::abs(pos.x - m_touchPressPos.x) > dragThreshold || std::abs(pos.y - m_touchPressPos.y) > dragThreshold)
+            m_touchDragging = true;
+        button = Fw::MouseNoButton;
+        m_inputEvent.type = Fw::MouseMoveInputEvent;
+    } else {
+        m_mouseFinger = -1;
+        if (!m_touchDragging && stdext::millis() > m_touchPressTicks + longPressMs) {
+            m_mouseButtonStates &= ~(1 << Fw::MouseLeftButton);
+            button = Fw::MouseRightButton;
+        }
+        m_inputEvent.type = Fw::MouseReleaseInputEvent;
+        g_dispatcher.addEvent([this, button] { m_mouseButtonStates &= ~(1 << button); });
+    }
+
+    m_inputEvent.mouseButton = button;
+    m_inputEvent.mouseMoved = pos - m_inputEvent.mousePos;
+    m_inputEvent.mousePos = pos;
+    if (m_onInputEvent)
+        m_onInputEvent(m_inputEvent);
 }
 
 void PlatformWindow::updateUnmaximizedCoords()

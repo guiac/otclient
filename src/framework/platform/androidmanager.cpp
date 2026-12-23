@@ -26,6 +26,9 @@
 #include <framework/core/unzipper.h>
 #include <framework/core/resourcemanager.h>
 #include <framework/sound/soundmanager.h>
+#include <framework/platform/platformwindow.h>
+#include <filesystem>
+#include <fstream>
 
 AndroidManager g_androidManager;
 
@@ -55,6 +58,7 @@ void AndroidManager::setAndroidManager(JNIEnv* env, jobject androidManager) {
     m_midHideInputPreview = jniEnv->GetMethodID(androidManagerJClass, "hideInputPreview", "()V");
     m_midGetClipboardText = jniEnv->GetMethodID(androidManagerJClass, "getClipboardText", "()Ljava/lang/String;");
     m_midSetClipboardText = jniEnv->GetMethodID(androidManagerJClass, "setClipboardText", "(Ljava/lang/String;)V");
+    m_midRestartApp = jniEnv->GetMethodID(androidManagerJClass, "restartApp", "()V");
     jniEnv->DeleteLocalRef(androidManagerJClass);
 }
 
@@ -80,9 +84,10 @@ namespace {
 }
 
 void AndroidManager::showInputPreview(const std::string& text, int widgetX, int widgetY, int widgetW, int widgetH) {
+    const float scale = g_window.getDisplayDensity(); // interface pixels to screen pixels
     JNIEnv* env = getJNIEnv();
     jstring jText = latin1ToJString(env, text);
-    env->CallVoidMethod(m_androidManagerJObject, m_midShowInputPreview, jText, (jint)widgetX, (jint)widgetY, (jint)widgetW, (jint)widgetH);
+    env->CallVoidMethod(m_androidManagerJObject, m_midShowInputPreview, jText, (jint)(widgetX * scale), (jint)(widgetY * scale), (jint)(widgetW * scale), (jint)(widgetH * scale));
     env->DeleteLocalRef(jText);
 }
 
@@ -117,9 +122,22 @@ void AndroidManager::setClipboardText(const std::string& text) {
 void AndroidManager::unZipAssetData() {
     std::string destFolder = getAppBaseDir() + "/game_data/";
 
+    // data.version (sha256 of data.zip, written by the packager) tells a new APK from the files already on the device.
+    // Without it, updating the APK would keep running the scripts of the previous one.
+    std::string version;
+    if (AAsset* asset = AAssetManager_open(m_app->activity->assetManager, "data.version", AASSET_MODE_BUFFER)) {
+        version.resize(AAsset_getLength(asset));
+        AAsset_read(asset, version.data(), version.size());
+        AAsset_close(asset);
+    }
+
     const std::filesystem::path initLua { destFolder + "init.lua" };
+    const std::filesystem::path marker { destFolder + ".data.version" };
     if (std::filesystem::exists(initLua)) {
-        return;
+        std::ifstream in(marker, std::ios::binary);
+        const std::string installed{ std::istreambuf_iterator<char>(in), {} };
+        if (version.empty() || version == installed)
+            return;
     }
 
     AAsset* dataAsset = AAssetManager_open(
@@ -141,6 +159,13 @@ void AndroidManager::unZipAssetData() {
 
     AAsset_close(dataAsset);
     free(dataContent);
+
+    // written last: an extraction interrupted half way starts over on the next launch
+    std::ofstream(marker, std::ios::binary | std::ios::trunc) << version;
+}
+
+void AndroidManager::restartApp() {
+    getJNIEnv()->CallVoidMethod(m_androidManagerJObject, m_midRestartApp);
 }
 
 std::string AndroidManager::getAppBaseDir() {

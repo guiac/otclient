@@ -89,6 +89,8 @@ if (TOGGLE_FRAMEWORK_EDITOR)
 endif()
 if (ANDROID)
   set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DOPENGL_ES=3)
+elseif(OTCLIENT_IOS)
+  set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DOPENGL_ES=3 -DOTCLIENT_IOS)
 elseif(WASM)
   set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DOPENGL_ES=2)
 endif()
@@ -224,12 +226,14 @@ endif()
 if(APPLE)
   # Required for Physfs
   find_library(FOUNDATION Foundation REQUIRED)
-  find_library(IOKIT IOKit REQUIRED)
+  if(NOT OTCLIENT_IOS)
+    find_library(IOKIT IOKit REQUIRED)
+  endif()
 endif()
 if(UNIX AND NOT APPLE AND NOT ANDROID AND NOT WASM)
   find_package(X11 REQUIRED)
 endif()
-if(APPLE AND NOT ANDROID AND NOT WASM)
+if(APPLE AND NOT ANDROID AND NOT WASM AND NOT OTCLIENT_IOS)
   find_library(COCOA_LIBRARY Cocoa REQUIRED)
   find_library(COREVIDEO_LIBRARY CoreVideo REQUIRED)
   find_library(QUARTZCORE_LIBRARY QuartzCore REQUIRED)
@@ -305,6 +309,10 @@ if(ANDROID)
 
   find_package(game-activity REQUIRED CONFIG)
   find_package(EGL REQUIRED)
+elseif(OTCLIENT_IOS)
+  # OpenGL ES 3 over Metal: Apple deprecated its own OpenGL ES
+  find_package(unofficial-angle CONFIG REQUIRED)
+  find_package(LuaJIT REQUIRED)
 else()
   if(NOT WASM)
     find_package(OpenGL REQUIRED)
@@ -544,6 +552,11 @@ endif()
 
 if(WIN32)
   set(SOURCE_FILES ${SOURCE_FILES} framework/platform/win32window.cpp)
+elseif(OTCLIENT_IOS)
+  set(SOURCE_FILES ${SOURCE_FILES} framework/platform/ioswindow.mm)
+  set_source_files_properties(framework/net/httplogin.cpp framework/platform/ioswindow.mm
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+  set_source_files_properties(framework/platform/ioswindow.mm iosmain.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 elseif(APPLE AND NOT ANDROID AND NOT WASM)
   set(SOURCE_FILES ${SOURCE_FILES}
           framework/platform/cocoawindow.mm
@@ -598,6 +611,10 @@ endif(SPEED_UP_BUILD_UNITY)
 
 if(ANDROID)
   target_sources(${PROJECT_NAME} PRIVATE androidmain.cpp main.cpp)
+elseif(OTCLIENT_IOS)
+  target_sources(${PROJECT_NAME} PRIVATE iosmain.mm main.cpp)
+  # UIKit owns the real main(); see iosmain.mm
+  set_source_files_properties(main.cpp PROPERTIES COMPILE_DEFINITIONS main=otclient_main)
 else()
   target_sources(${PROJECT_NAME} PRIVATE main.cpp)
 endif()
@@ -1044,7 +1061,18 @@ else() # Linux
       )
   endif()
 
-  if(APPLE AND NOT ANDROID AND NOT WASM)
+  if(OTCLIENT_IOS)
+    target_link_libraries(otclient_core
+            PUBLIC
+            unofficial::angle::libEGL
+            unofficial::angle::libGLESv2
+            "-framework UIKit"
+            "-framework QuartzCore"
+            "-framework AVFAudio"
+            "-framework AudioToolbox"
+            "-framework CoreAudio"
+    )
+  elseif(APPLE AND NOT ANDROID AND NOT WASM)
     target_link_libraries(otclient_core
             PUBLIC
             ${COCOA_LIBRARY}
@@ -1063,7 +1091,9 @@ else() # Linux
 
 endif()
 
-if(APPLE AND NOT ANDROID AND NOT WASM)
+if(OTCLIENT_IOS)
+  include(${CMAKE_SOURCE_DIR}/ios/bundle.cmake)
+elseif(APPLE AND NOT ANDROID AND NOT WASM)
   set(MACOSX_BUNDLE_BUNDLE_NAME "OTClient")
   set(MACOSX_BUNDLE_DISPLAY_NAME "OTClient")
   set(MACOSX_BUNDLE_EXECUTABLE_NAME "OTClient")

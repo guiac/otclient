@@ -23,6 +23,7 @@
 #include "protocolhttp.h"
 
 #include "framework/core/eventdispatcher.h"
+#include "framework/core/resourcemanager.h"
 #include "framework/util/crypt.h"
 
 #include <algorithm>
@@ -605,6 +606,18 @@ bool Http::cancel(int id)
 #else
 std::shared_ptr<ix::HttpClient> g_ixHttpClient;
 
+namespace {
+    // phones have no OpenSSL certificate store to read: use the list shipped with the client
+    ix::SocketTLSOptions tlsOptions()
+    {
+        ix::SocketTLSOptions options;
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+        options.caFile = g_resources.getWorkDir() + "cacert.pem";
+#endif
+        return options;
+    }
+}
+
 void Http::init()
 {
     if (m_working.load())
@@ -618,6 +631,7 @@ void Http::init()
     // if a request came in after Http::terminate() reset the pointer.
     if (!g_ixHttpClient) {
         g_ixHttpClient = std::make_shared<ix::HttpClient>(true);
+        g_ixHttpClient->setTLSOptions(tlsOptions());
     }
     m_working.store(true);
 }
@@ -934,6 +948,7 @@ int Http::ws(const std::string& url, int timeout)
 
     auto websocket = std::make_shared<ix::WebSocket>();
     websocket->setUrl(url);
+    websocket->setTLSOptions(tlsOptions());
     websocket->setHandshakeTimeout(timeout);
     websocket->setPingInterval(10);
     // Keep the ix::WebSocket reconnection disabled: the Lua callbacks

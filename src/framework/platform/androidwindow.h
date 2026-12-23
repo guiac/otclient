@@ -44,7 +44,6 @@ class AndroidWindow : public PlatformWindow
         TOUCH_DOWN,
         TOUCH_UP,
         TOUCH_MOTION,
-        TOUCH_LONGPRESS,
         KEY_DOWN,
         KEY_UP,
         TEXTINPUT,
@@ -54,8 +53,8 @@ class AndroidWindow : public PlatformWindow
     struct NativeEvent {
         NativeEvent() {}
 
-        NativeEvent(EventType type, float x, float y) :
-            type(type), text(""), keyCode(KEY_UNDEFINED), x(x), y(y) {}
+        NativeEvent(EventType type, float x, float y, int finger) :
+            type(type), text(""), keyCode(KEY_UNDEFINED), x(x), y(y), finger(finger) {}
 
         NativeEvent(EventType type, std::string text) :
             type(type), text(text), keyCode(KEY_UNDEFINED), x(0), y(0) {}
@@ -64,13 +63,13 @@ class AndroidWindow : public PlatformWindow
             type(type), text(""), keyCode(keyCode), x(0), y(0) {}
 
         static KeyCode getKeyCodeFromInt(int);
-        static EventType getEventTypeFromInt(int);
 
         EventType type;
         std::string text;
         KeyCode keyCode;
         float x;
         float y;
+        int finger{ 0 };
     };
 
     void internalInitGL();
@@ -85,16 +84,14 @@ class AndroidWindow : public PlatformWindow
     void internalDestroySurface();
 
     void processNativeInputEvents();
+    void pushEvent(NativeEvent event);
 
-    void onNativeTouch(int actionType,
+    void onNativeTouch(EventType type,
                        uint32_t pointerIndex,
                        GameActivityMotionEvent* motionEvent);
 
     void processKeyDownOrUp();
     void processTextInput();
-    void processFingerDownAndUp();
-    void processFingerMotion();
-    void handleInputEvent();
 
     void handleNativeEvents();
     void handleCmd(int32_t cmd);
@@ -144,11 +141,9 @@ private:
     EGLDisplay m_eglDisplay;
     EGLSurface m_eglSurface;
 
+    std::mutex m_eventsMutex; // text and keys arrive from the UI thread
     std::queue<NativeEvent> m_events;
     NativeEvent m_currentEvent;
-
-    ticks_t m_lastPress = 0;
-    bool m_isDragging = false;
 
     float m_baseDisplayDensity{ DEFAULT_DISPLAY_DENSITY };
     bool m_hasBaseDisplayDensity{ false };

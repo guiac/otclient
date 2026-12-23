@@ -45,7 +45,11 @@ endif()
 # *****************************************************************************
 # Project otclient
 # *****************************************************************************
+option(OTCLIENT_IOS "Build the iOS app (iPhone, or Mac Catalyst for testing)" OFF)
 project(otclient)
+if(OTCLIENT_IOS)
+	enable_language(OBJCXX)
+endif()
 
 # otclient does not use C++ modules. Disable module scanning so CMake >= 3.28
 # (including 4.5's automatic import std) never synthesizes the std module with
