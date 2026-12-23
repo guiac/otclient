@@ -25,3 +25,16 @@ UIWidget
       image-fixed-ratio: true
       phantom: true
       focusable: true
+
+  UIButton
+    id: chatButton
+    size: 64 64
+    anchors.bottom: keypad.top
+    anchors.horizontalCenter: keypad.horizontalCenter
+    visible: false
+    focusable: false
+    image-source: /images/game/mobile/chat
+    opacity: 0.6
+    $checked:
+      opacity: 1.0
+    @onClick: modules.game_interface.toggleMobileChat()

@@ -29,7 +29,6 @@ local pingImg
 
 local zoomInButton = nil
 local zoomOutButton = nil
-local zoomLevel = 2
 
 local managerAccountsButton = nil
 -- private functions
@@ -68,19 +67,16 @@ end
 
 local function updateZoomButtons()
     if zoomInButton then
-        zoomInButton:setEnabled(zoomLevel < 6)
+        zoomInButton:setEnabled(modules.client_options.getOption('hudScale') < 5)
     end
     if zoomOutButton then
-        zoomOutButton:setEnabled(zoomLevel > 1.5)
+        zoomOutButton:setEnabled(modules.client_options.getOption('hudScale') > 1)
     end
 end
 
 local function setZoom(value)
-    local oldValue = zoomLevel
-    zoomLevel = math.max(1.5, math.min(6, value))
-    modules.client_options.setOption('hudScale', zoomLevel)
+    modules.client_options.setOption('hudScale', math.max(1, math.min(5, value)))
     updateZoomButtons()
-    return oldValue ~= zoomLevel
 end
 
 -- public functions
@@ -127,14 +123,14 @@ function init()
     if g_platform.isMobile() then
         zoomInButton = modules.client_topmenu.addLeftToggleButton('zoomInButton', 'Zoom In',
             '/images/topbuttons/zoomin', function()
-                setZoom(zoomLevel + 0.5)
+                setZoom(modules.client_options.getOption('hudScale') + 1)
             end)
 
         zoomOutButton = modules.client_topmenu.addLeftToggleButton('zoomOutButton', 'Zoom Out',
             '/images/topbuttons/zoomout', function()
-                setZoom(zoomLevel - 0.5)
+                setZoom(modules.client_options.getOption('hudScale') - 1)
             end)
-        updateZoomButtons()
+        addEvent(updateZoomButtons)
     end
     if g_game.isOnline() then
         online()

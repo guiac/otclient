@@ -2,6 +2,14 @@ local ownBattleSubChannelsSaved = nil
 local otherPlayersSubChannelsSaved = nil
 local consoleMessagesSubChannelsSaved = nil
 
+-- Phones range from 720 to 1440 pixels in height: pick the scale (half steps) that leaves the interface about 720 tall,
+-- the least the windows need. Same size on any phone; the +/- buttons at the top change it.
+local function mobileScale()
+    if not g_platform.isMobile() then return 0 end
+    local height = math.min(g_window.getWidth(), g_window.getHeight())
+    return math.max(1, math.min(5, math.floor(height / 720 * 2 + 0.1) - 1))
+end
+
 return {
     vsync                             = {
         value = true,
@@ -450,7 +458,7 @@ return {
     },
     hudScale                          = {
         event = nil,
-        value = g_platform.isMobile() and 2 or 0,
+        value = mobileScale(),
         action = function(value, options, controller, panels, extraWidgets)
             value = value / 2
 
@@ -468,7 +476,7 @@ return {
         end
     },
     creatureInformationScale          = {
-        value = g_platform.isMobile() and 2 or 0,
+        value = mobileScale(),
         action = function(value, options, controller, panels, extraWidgets)
             if value == 0 then
                 value = g_window.getDisplayDensity() - 0.5
@@ -481,7 +489,7 @@ return {
         end
     },
     staticTextScale                   = {
-        value = g_platform.isMobile() and 2 or 0,
+        value = mobileScale(),
         action = function(value, options, controller, panels, extraWidgets)
             if value == 0 then
                 value = g_window.getDisplayDensity() - 0.5
@@ -494,7 +502,7 @@ return {
         end
     },
     animatedTextScale                 = {
-        value = g_platform.isMobile() and 2 or 0,
+        value = mobileScale(),
         action = function(value, options, controller, panels, extraWidgets)
             if value == 0 then
                 value = g_window.getDisplayDensity() - 0.5

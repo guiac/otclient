@@ -2,6 +2,7 @@ ActionButton < UIButton
   font: cipsoftFont
   size: 34 34
   margin-left: 2
+  @onSetup: self:setSize({width = modules.game_actionbar.SLOT_SIZE, height = modules.game_actionbar.SLOT_SIZE})
   image-source: /images/game/actionbar/actionbarslot
   Item
     id: item
@@ -17,7 +18,7 @@ ActionButton < UIButton
       image-source: /images/game/actionbar/actionbarslot
       image-color: #dfdfdf
       image-clip: 0 0 34 34
-      image-border: 0
+      image-border: 16
     $on:
       image-source: /images/ui/button
       image-color: #dfdfdf

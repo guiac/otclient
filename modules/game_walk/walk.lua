@@ -4,6 +4,7 @@ local walkEvent = nil
 local lastTurn = 0
 local nextWalkDir = nil
 local lastCancelWalkTime = 0
+local lastJoystickWalk = 0
 
 
 local keys = {
@@ -269,7 +270,14 @@ function WalkController:onGameStart()
     })
 
     modules.game_interface.getRootPanel().onFocusChange = stopSmartWalk
-    modules.game_joystick.addOnJoystickMoveListener(function(dir) g_game.walk(dir) end)
+    -- same rules as the keyboard: one request per step. Asking on every joystick tick goes over the server's packet
+    -- limit, which drops the connection
+    modules.game_joystick.addOnJoystickMoveListener(function(dir)
+        if g_clock.millis() - lastJoystickWalk >= 50 then
+            lastJoystickWalk = g_clock.millis()
+            walk(dir)
+        end
+    end, function() nextWalkDir = nil end)
 
     if not g_game.isOfficialTibia() then
         g_game.enableFeature(GameForceFirstAutoWalkStep)

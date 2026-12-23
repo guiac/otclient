@@ -114,6 +114,28 @@ local function applyMobileMargins()
     end
 end
 
+-- Phones have no room for the chat all the time: it starts closed, leaving the map free down to the action bar, and a
+-- button above the joystick opens it.
+local mobileChatOpen = false
+local MOBILE_CHAT_HEIGHT = 120
+local MOBILE_BOTTOM_BARS = { 'gameBottomStatsBarPanel', 'gameBottomActionPanel', 'gameBottomCooldownPanel' }
+
+local function applyMobileChat()
+    local bars = 0
+    for _, id in ipairs(MOBILE_BOTTOM_BARS) do
+        bars = bars + gameRootPanel:getChildById(id):getHeight()
+    end
+    bottomSplitter:setMarginBottom(bars + (mobileChatOpen and MOBILE_CHAT_HEIGHT or 0))
+    gameBottomPanel:setVisible(mobileChatOpen)
+    modules.game_joystick.getChatButton():setChecked(mobileChatOpen)
+end
+
+function toggleMobileChat()
+    mobileChatOpen = not mobileChatOpen
+    g_settings.set('mobileChatOpen', mobileChatOpen)
+    applyMobileChat()
+end
+
 function init()
     g_ui.importStyle('styles/countwindow')
     g_ui.importStyle('styles/countStashWindow')
@@ -151,6 +173,18 @@ function init()
     mouseGrabberWidget.onMouseRelease = onMouseGrabberRelease
 
     bottomSplitter = gameRootPanel:getChildById('bottomSplitter')
+    if g_platform.isMobile() then
+        -- the bars appear and grow after the login
+        for _, id in ipairs(MOBILE_BOTTOM_BARS) do
+            connect(gameRootPanel:getChildById(id), {
+                onGeometryChange = function(widget, oldRect, newRect)
+                    if g_game.isOnline() and oldRect.height ~= newRect.height then
+                        addEvent(applyMobileChat)
+                    end
+                end
+            })
+        end
+    end
     gameMapPanel = gameRootPanel:getChildById('gameMapPanel')
     gameMainRightPanel = gameRootPanel:getChildById('gameMainRightPanel')
     gameRightPanel = gameRootPanel:getChildById('gameRightPanel')
@@ -309,6 +343,10 @@ function onGameStart()
     show()
     updateSidePanelButtons()
     applyMobileMargins()
+    if g_platform.isMobile() then
+        mobileChatOpen = g_settings.getBoolean('mobileChatOpen', false)
+        addEvent(applyMobileChat)
+    end
 end
 
 function onGameEnd()
@@ -330,7 +368,8 @@ function show()
     if g_platform.isMobile() then
         mobileConfig.mobileWidthJoystick = modules.game_joystick.getPanel():getWidth()
         mobileConfig.mobileWidthShortcuts = modules.game_shortcuts.getPanel():getWidth()
-        mobileConfig.mobileHeightJoystick = modules.game_joystick.getPanel():getHeight()
+        mobileConfig.mobileHeightJoystick = modules.game_joystick.getPanel():getHeight() +
+            modules.game_joystick.getChatButton():getHeight()
         mobileConfig.mobileHeightShortcuts = modules.game_shortcuts.getPanel():getHeight()
     end
 

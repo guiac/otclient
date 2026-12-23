@@ -4,6 +4,7 @@ local keypadUpdateEvent
 local keypadMousePos = {x=0.5, y=0.5}
 local firstStep = true
 local moveListener
+local releaseListener
 
 function init()
   if not g_platform.isMobile() then return end
@@ -11,11 +12,7 @@ function init()
   overlay = g_ui.displayUI('joystick')
   keypad = overlay.keypad
 
-  connect(keypad, {
-    onMousePress = onKeypadTouchPress,
-    onMouseRelease = onKeypadTouchRelease,  
-    onMouseMove = onKeypadTouchMove
-  })
+  connect(keypad, { onGeometryChange = updateTouchPad, onVisibilityChange = updateTouchPad })
 
   connect(g_game, {
     onGameStart = onGameStart,
@@ -27,12 +24,9 @@ function terminate()
   if not g_platform.isMobile() then return end
 
   removeEvent(keypadUpdateEvent)
+  g_window.setTouchPad({x=0, y=0, width=0, height=0})
 
-  disconnect(keypad, {
-    onMousePress = onKeypadTouchPress,
-    onMouseRelease = onKeypadTouchRelease,  
-    onMouseMove = onKeypadTouchMove
-  })
+  disconnect(keypad, { onGeometryChange = updateTouchPad, onVisibilityChange = updateTouchPad })
 
   disconnect(g_game, {
     onGameStart = onGameStart,
@@ -46,71 +40,57 @@ end
 
 function hide()
   overlay:hide()
+  updateTouchPad()
 end
 
 function show()
   overlay:show()
+  updateTouchPad()
 end
 
 function onGameStart()
   keypad:raise()
   keypad:show()
+  overlay.chatButton:show()
+  updateTouchPad()
+  executeWalk()
 end
 
 function onGameEnd()
-  keypad:hide()
-end
-
-function addOnJoystickMoveListener(callback)
-  moveListener = callback
-end
-
-function onKeypadTouchPress(widget, pos, button)
-  if button ~= MouseLeftButton then return false end
-
-  keypadMousePos = {x=(pos.x - widget:getPosition().x) / widget:getWidth(), 
-                    y=(pos.y - widget:getPosition().y) / widget:getHeight()}
-
-  firstStep = true
-  executeWalk()
-
-  return true
-end
-
-function onKeypadTouchMove(widget, pos, offset)
-  keypadMousePos = {x=(pos.x - widget:getPosition().x) / widget:getWidth(), 
-                    y=(pos.y - widget:getPosition().y) / widget:getHeight()}
-
-  return true
-end
-
-function onKeypadTouchRelease(widget, pos, button)
-  if button ~= MouseLeftButton then return false end
-
-  keypadMousePos = {x=(pos.x - widget:getPosition().x) / widget:getWidth(), 
-                    y=(pos.y - widget:getPosition().y) / widget:getHeight()}
-
-  firstStep = false
-  executeWalk()
   removeEvent(keypadUpdateEvent)
+  keypad:hide()
+  overlay.chatButton:hide()
+  updateTouchPad()
+end
 
-  keypad.pointer:setMarginTop(0)
-  keypad.pointer:setMarginLeft(0)
+function addOnJoystickMoveListener(callback, onRelease)
+  moveListener = callback
+  releaseListener = onRelease
+end
 
-  return true
+-- The finger on the pad belongs to it until lifted (g_window.setTouchPad), so another finger can tap the map and the
+-- buttons while walking. The window tells where that finger is.
+function updateTouchPad()
+  g_window.setTouchPad(keypad:isVisible() and overlay:isVisible() and keypad:getRect() or {x=0, y=0, width=0, height=0})
 end
 
 function executeWalk()
   removeEvent(keypadUpdateEvent)
-  keypadUpdateEvent = nil
+  keypadUpdateEvent = scheduleEvent(executeWalk, 20)
 
-  if not g_mouse.isPressed(MouseLeftButton) then
-    keypad.pointer:setMarginTop(0)
-    keypad.pointer:setMarginLeft(0)
+  if not g_window.isTouchPadPressed() then
+    if not firstStep and releaseListener then releaseListener() end
+    firstStep = true
+    if keypad.pointer:getMarginTop() ~= 0 or keypad.pointer:getMarginLeft() ~= 0 then
+      keypad.pointer:setMarginTop(0)
+      keypad.pointer:setMarginLeft(0)
+    end
     return
   end
 
-  keypadUpdateEvent = scheduleEvent(executeWalk, 20)
+  local pos = g_window.getTouchPadPosition()
+  keypadMousePos = {x=(pos.x - keypad:getX()) / keypad:getWidth(),
+                    y=(pos.y - keypad:getY()) / keypad:getHeight()}
   keypadMousePos.x = math.min(1, math.max(0, keypadMousePos.x))
   keypadMousePos.y = math.min(1, math.max(0, keypadMousePos.y))
   local angle = math.atan2(keypadMousePos.x - 0.5, keypadMousePos.y - 0.5)
@@ -150,9 +130,14 @@ function executeWalk()
 
   if dir and moveListener then
     moveListener(dir, firstStep)
+    firstStep = false
   end
 end
 
 function getPanel()
   return keypad
+end
+
+function getChatButton()
+  return overlay.chatButton
 end

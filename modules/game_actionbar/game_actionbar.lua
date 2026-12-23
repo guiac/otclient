@@ -125,13 +125,29 @@ function hasAnyActiveActionBar()
     return false
 end
 
+-- Slots of the bottom bars: a thumb needs a bigger target than a mouse. Everything that depends on it goes through here.
+SLOT_SIZE = g_platform.isMobile() and 54 or 34
+SLOT_STEP = SLOT_SIZE + 2
+
+function getSlotStep(actionBar)
+    return actionBar.isVertical and 36 or SLOT_STEP
+end
+
+function setBarOn(actionBar, visible)
+    if g_platform.isMobile() and not actionBar.isVertical and not actionBar.slotStyle then
+        actionBar.slotStyle = true
+        actionBar:mergeStyle({ ['$on'] = { height = SLOT_STEP, visible = true } }) -- the style sets it back on every change of state
+    end
+    actionBar:setOn(visible)
+end
+
 --- Sets up an action bar by index
 function setupActionBar(n)
     local actionbar = actionBars[n]
     local barState = ApiJson.getActionBar(n) or {}
     local visible = barState.isVisible and true or false
     actionbar:setVisible(visible)
-    actionbar:setOn(visible)
+    setBarOn(actionbar, visible)
     local locked = barState.isLocked and true or false
     actionbar.tabBar.onMouseWheel = nil
     actionbar.locked = locked
@@ -149,7 +165,8 @@ function setupActionBar(n)
            else
                widget = g_ui.createWidget('UIWidget', actionbar.tabBar)
                widget:setId(n .. "." .. i)
-               widget:setSize({width = 34, height = 34})
+               local size = n < 4 and SLOT_SIZE or 34
+               widget:setSize({width = size, height = size})
                widget:setMarginLeft(2)
                widget:setImageSource('/images/game/actionbar/actionbarslot')
                widget:setDraggable(false)
@@ -774,7 +791,7 @@ function configureActionBar(key, value)
     if actionbar then
         ApiJson.setBarVisibility(n, key, value)
         actionbar:setVisible(value)
-        actionbar:setOn(value)
+        setBarOn(actionbar, value)
         if value then
             addActiveActionBar(actionbar)
             setupActionBar(n)

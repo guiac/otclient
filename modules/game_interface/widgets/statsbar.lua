@@ -432,6 +432,7 @@ function StatsBar.reloadCurrentStatsBarQuickInfo()
             bar.manashield.text:setMarginBottom(0)
         end
         updateManaShieldText(bar.manashield, '', false)
+        bar.mana:setValue(mana, maxMana) -- the text only follows once showText is on
         return
     end
 
