@@ -68,6 +68,10 @@ function UIPopupMenu:addOption(optionName, optionCallback, shortcut, disabled)
         self:destroy()
         optionCallback(self:getPosition())
     end
+    if g_platform.isMobile() then -- finger-sized rows
+        optionWidget:setFontScale(1.5)
+        optionWidget:setHeight(36)
+    end
     optionWidget:setText(optionName)
     local width = optionWidget:getTextSize().width + optionWidget:getMarginLeft() + optionWidget:getMarginRight() + 15
 

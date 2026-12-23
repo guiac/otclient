@@ -94,10 +94,10 @@ function executeWalk()
   keypadMousePos.x = math.min(1, math.max(0, keypadMousePos.x))
   keypadMousePos.y = math.min(1, math.max(0, keypadMousePos.y))
   local angle = math.atan2(keypadMousePos.x - 0.5, keypadMousePos.y - 0.5)
-  local maxTop = math.abs(math.cos(angle)) * 75
-  local marginTop = math.max(-maxTop, math.min(maxTop, (keypadMousePos.y - 0.5) * 150))
-  local maxLeft = math.abs(math.sin(angle)) * 75
-  local marginLeft = math.max(-maxLeft, math.min(maxLeft, (keypadMousePos.x - 0.5) * 150))
+  local maxTop = math.abs(math.cos(angle)) * keypad:getHeight() / 2
+  local marginTop = math.max(-maxTop, math.min(maxTop, (keypadMousePos.y - 0.5) * keypad:getHeight()))
+  local maxLeft = math.abs(math.sin(angle)) * keypad:getWidth() / 2
+  local marginLeft = math.max(-maxLeft, math.min(maxLeft, (keypadMousePos.x - 0.5) * keypad:getWidth()))
   keypad.pointer:setMarginTop(marginTop)
   keypad.pointer:setMarginLeft(marginLeft)
   local dir

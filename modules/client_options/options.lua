@@ -433,6 +433,10 @@ function controller:onInit()
     panels.miscHelp = g_ui.loadUI('styles/misc/help', controller.ui.optionsTabContent)
 
     self.ui:hide()
+    if g_platform.isMobile() then
+        connect(self.ui, { onVisibilityChange = applyHudScaleSoon })
+        connect(g_game, { onGameStart = applyHudScaleSoon, onGameEnd = applyHudScaleSoon })
+    end
 
     configureCharacterCategories()
     addEvent(setup)
@@ -501,7 +505,27 @@ function controller:onInit()
     })
 end
 
+-- Phones: outside the game the windows are few and small, so the interface grows until the login window (about 360 tall) or
+-- the character list and the options (540) fill the screen. In the game, and always on PC, the player's own scale is used.
+function applyHudScale()
+    local scale = math.max(getOption('hudScale') / 2 + 0.5, 1)
+    if g_platform.isMobile() and not g_game.isOnline() then
+        local login = rootWidget:recursiveGetChildById('enterGame')
+        local onLogin = login and login:isVisible() and not controller.ui:isVisible()
+        local height = math.min(g_window.getWidth(), g_window.getHeight())
+        scale = math.max(scale, math.floor(height / (onLogin and 360 or 540) * 2 + 0.1) / 2)
+    end
+    if scale ~= g_window.getDisplayDensity() then
+        g_app.setHUDScale(scale)
+    end
+end
+
+function applyHudScaleSoon() -- after every window has opened or closed
+    addEvent(applyHudScale)
+end
+
 function controller:onTerminate()
+    disconnect(g_game, { onGameStart = applyHudScaleSoon, onGameEnd = applyHudScaleSoon })
     -- Make sure all settings are saved before terminating
     g_settings.save()
     

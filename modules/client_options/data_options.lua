@@ -467,8 +467,8 @@ return {
             end
 
             options.hudScale.event = scheduleEvent(function()
-                g_app.setHUDScale(math.max(value + 0.5, 1))
                 options.hudScale.event = nil
+                modules.client_options.applyHudScale()
             end, 250)
 
             local hudWidget = panels.interfaceHUD:recursiveGetChildById('hudScale')

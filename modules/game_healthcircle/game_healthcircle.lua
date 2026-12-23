@@ -487,7 +487,8 @@ function whenMapResizeChange()
             barDistance = math.floor(mapPanel:getHeight() / 2 * 0.2)
         end
 
-        if currentViewMode() == 2 then
+        -- on phones the map starts after the side column, so its own position counts too
+        if currentViewMode() == 2 and not g_platform.isMobile() then
             healthCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - barDistance - imageSizeThin) -
                 distanceFromCenter)
             manaCircleFront:setX(math.floor(mapPanel:getWidth() / 2 + barDistance) + distanceFromCenter)

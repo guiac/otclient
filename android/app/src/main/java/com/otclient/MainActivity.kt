@@ -1,6 +1,10 @@
 package com.otclient
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams
@@ -21,6 +25,16 @@ class MainActivity : GameActivity() {
         window.setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         // the game draws under the bars and the keyboard; AndroidManager decides how far it slides up while typing
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // the strip beside the camera gets the dark colour of the phone screen (game_celular) instead of black, and the game stays out of it
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        // known before the first frame, so the game surface is born with its final size instead of shrinking while it starts
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.cutout?.let { keepOutOfCutout(it.safeInsetLeft, it.safeInsetRight) }
+        }
+        window.setBackgroundDrawable(ColorDrawable(Color.rgb(0x12, 0x0D, 0x10)))
         val binding = ActivityMainBinding.inflate(layoutInflater)
         findViewById<ViewGroup>(contentViewId).addView(binding.root)
 
@@ -41,6 +55,8 @@ class MainActivity : GameActivity() {
         var lastImeVisible = false
         var lastImeBottom = 0
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            keepOutOfCutout(cutout.left, cutout.right)
             val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
             val imeVisible = imeInsets.bottom > 0
             if (imeVisible != lastImeVisible || imeInsets.bottom != lastImeBottom) {
@@ -69,10 +85,18 @@ class MainActivity : GameActivity() {
         super.onDestroy()
     }
 
-    // Touches arrive in window coordinates: while the keyboard keeps the game lifted, they must move down with it
+    // Touches arrive in window coordinates: the game starts after the camera strip and is lifted by the keyboard
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        event.offsetLocation(0f, -mSurfaceView.translationY)
+        event.offsetLocation(-mSurfaceView.left.toFloat(), -mSurfaceView.translationY)
         return super.onTouchEvent(event)
+    }
+
+    private fun keepOutOfCutout(left: Int, right: Int) {
+        val content = findViewById<ViewGroup>(contentViewId)
+        if (content.paddingLeft != left || content.paddingRight != right) {
+            Log.d("OTClientMobile", "cutout: left=$left right=$right")
+            content.setPadding(left, 0, right, 0)
+        }
     }
 
     private fun hideSystemBars() {

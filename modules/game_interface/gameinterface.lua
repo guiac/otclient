@@ -120,11 +120,64 @@ local mobileChatOpen = false
 local MOBILE_CHAT_HEIGHT = 120
 local MOBILE_BOTTOM_BARS = { 'gameBottomStatsBarPanel', 'gameBottomActionPanel', 'gameBottomCooldownPanel' }
 
+-- The server only sends 8 tiles to the left of the player (17 across with him in the middle), less than a wide phone can
+-- show: the map is as tall as the screen and as wide as those 17 tiles, so everything on screen is known map, never black.
+-- The sides are plain and hold the joystick and the buttons (game_celular).
+local MOBILE_MAP_WIDTH = 17
+local MOBILE_MAP_HEIGHT = 11
+local MOBILE_SIDE_COLOR = '#120D10'
+local mobileColumns = {}
+
+local function fitMobileZoom()
+    local size = gameMapPanel:getSize()
+    if currentViewMode ~= 2 or size.height <= 0 then
+        return
+    end
+    local zoom = 11
+    while zoom > 5 and math.floor(zoom * size.width / size.height) > MOBILE_MAP_WIDTH do
+        zoom = zoom - 2
+    end
+    gameMapPanel:setZoom(zoom)
+end
+
+local function setMobileMap(on)
+    local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
+    local side = math.max(0, math.ceil((width - height * MOBILE_MAP_WIDTH / MOBILE_MAP_HEIGHT) / 2))
+    for _, column in ipairs(mobileColumns) do
+        column:setVisible(on)
+        column:setWidth(side)
+    end
+    gameMapPanel:setMarginLeft(on and side or 0)
+    gameMapPanel:setMarginRight(on and side or 0)
+    gameMapPanel:setMarginTop(on and 0 or 1)
+    gameMapPanel:setMarginBottom(on and 0 or 1)
+    addEvent(fitMobileZoom)
+end
+
+local function createMobileColumns()
+    for _, side in ipairs({ AnchorLeft, AnchorRight }) do
+        local column = g_ui.createWidget('UIWidget')
+        gameRootPanel:insertChild(1, column)
+        column:setBackgroundColor(MOBILE_SIDE_COLOR)
+        column:setFocusable(false)
+        column:addAnchor(AnchorTop, 'parent', AnchorTop)
+        column:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+        column:addAnchor(side, 'parent', side)
+        table.insert(mobileColumns, column)
+    end
+    connect(gameRootPanel, { onGeometryChange = function(_, oldRect, newRect)
+        if currentViewMode == 2 and (oldRect.width ~= newRect.width or oldRect.height ~= newRect.height) then
+            addEvent(function() setMobileMap(currentViewMode == 2) end)
+        end
+    end })
+end
+
 local function applyMobileChat()
     local bars = 0
     for _, id in ipairs(MOBILE_BOTTOM_BARS) do
         bars = bars + gameRootPanel:getChildById(id):getHeight()
     end
+    setMobileMap(currentViewMode == 2)
     bottomSplitter:setMarginBottom(bars + (mobileChatOpen and MOBILE_CHAT_HEIGHT or 0))
     gameBottomPanel:setVisible(mobileChatOpen)
     modules.game_joystick.getChatButton():setChecked(mobileChatOpen)
@@ -174,6 +227,7 @@ function init()
 
     bottomSplitter = gameRootPanel:getChildById('bottomSplitter')
     if g_platform.isMobile() then
+        createMobileColumns()
         -- the bars appear and grow after the login
         for _, id in ipairs(MOBILE_BOTTOM_BARS) do
             connect(gameRootPanel:getChildById(id), {
@@ -1050,6 +1104,12 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
     local smartLeftClick = modules.client_options.getOption('smartLeftClick')
     local classicControls = modules.client_options.getOption('classicControl')
 
+    -- Phone screen: a long touch looks at once, NPCs included (game_celular)
+    if g_platform.isMobile() and mouseButton == MouseRightButton and modules.game_celular and
+        modules.game_celular.onHold(menuPosition, autoWalkPos, lookThing, useThing, creatureThing) then
+        return true
+    end
+
     -- Classic controls: right-click on NPC says "hi"
     if creatureThing and creatureThing:isNpc() and mouseButton == MouseRightButton and 
     keyboardModifiers == KeyboardNoModifier then
@@ -1077,6 +1137,10 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
             return true
         end
         local shortcut = modules.game_shortcuts.getShortcut()
+        if shortcut == "" and modules.game_celular and
+            modules.game_celular.onMapTap(useThing, creatureThing, attackCreature) then
+            return true
+        end
         if shortcut == "look" then
             if lookThing then
                 modules.game_shortcuts.resetShortcuts()
@@ -1857,6 +1921,9 @@ function setupViewMode(mode)
         gameRightExtraPanel:setMarginTop(0)
         gameLeftExtraPanel:setMarginTop(0)
         gameBottomPanel:setImageColor('white')
+        if g_platform.isMobile() then
+            setMobileMap(false)
+        end
     end
 
     if mode == 0 then
