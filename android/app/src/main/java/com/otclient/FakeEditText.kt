@@ -30,7 +30,7 @@ class FakeEditText : View, View.OnKeyListener {
 
     // This handles the hardware keyboard input
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
-        if (event.isPrintingKey) {
+        if (event.isPrintingKey || keyCode == KeyEvent.KEYCODE_SPACE) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 ic.commitText(event.unicodeChar.toChar().toString(), 1)
             }

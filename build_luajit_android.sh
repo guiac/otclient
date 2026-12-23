@@ -8,7 +8,12 @@ set -euo pipefail
 #   - LuaJIT source at ./luajit-src/ (commit d0e88930 recommended for vcpkg compat)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NDK="${ANDROID_NDK_HOME:-/home/dev/android-sdk/ndk/29.0.13599879}"
-NDKBIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+# o NDK do macOS se chama darwin-x86_64 e serve tambem nos Macs ARM
+case "$(uname -s)" in
+    Darwin) HOST_TAG=darwin-x86_64; HOST_GCC=clang; JOBS="$(sysctl -n hw.ncpu)" ;;
+    *) HOST_TAG=linux-x86_64; HOST_GCC=gcc; JOBS="$(nproc)" ;;
+esac
+NDKBIN="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 LUAJIT_SRC="$SCRIPT_DIR/luajit-src"
 INSTALL_BASE="$SCRIPT_DIR/android/app/libs"
 REQUESTED_ABIS="${OTCLIENT_ANDROID_ABIS:-arm64-v8a,armeabi-v7a,x86_64,x86}"
@@ -43,7 +48,8 @@ build_luajit() {
     cd "$LUAJIT_SRC"
     make clean 2>/dev/null || true
 
-    make -j"$(nproc)" amalg \
+    make -j"$JOBS" amalg \
+        TARGET_SYS=Linux \
         HOST_CC="$HOST_CC" \
         CROSS="${NDKBIN}/${CROSS_PREFIX}" \
         STATIC_CC="${NDKBIN}/${CC_PREFIX}clang" \
@@ -64,13 +70,13 @@ for ABI in "${ABI_LIST[@]}"; do
     ABI_TRIMMED="$(echo "$ABI" | xargs)"
     case "$ABI_TRIMMED" in
         arm64-v8a)
-            build_luajit "arm64-v8a" "aarch64-linux-android-" "aarch64-linux-android21-" "gcc"
+            build_luajit "arm64-v8a" "aarch64-linux-android-" "aarch64-linux-android21-" "$HOST_GCC"
             ;;
         armeabi-v7a)
             build_luajit "armeabi-v7a" "arm-linux-androideabi-" "armv7a-linux-androideabi21-" "gcc -m32"
             ;;
         x86_64)
-            build_luajit "x86_64" "x86_64-linux-android-" "x86_64-linux-android21-" "gcc"
+            build_luajit "x86_64" "x86_64-linux-android-" "x86_64-linux-android21-" "$HOST_GCC"
             ;;
         x86)
             build_luajit "x86" "i686-linux-android-" "i686-linux-android21-" "gcc -m32"

@@ -1,7 +1,9 @@
 package com.otclient
 
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.ViewGroup
+import android.view.WindowManager.LayoutParams
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -15,6 +17,10 @@ class MainActivity : GameActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // GameActivity replaces the manifest's mode; without this a keyboard left open comes back over the login window
+        window.setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        // the game draws under the bars and the keyboard; AndroidManager decides how far it slides up while typing
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         val binding = ActivityMainBinding.inflate(layoutInflater)
         findViewById<ViewGroup>(contentViewId).addView(binding.root)
 
@@ -25,6 +31,7 @@ class MainActivity : GameActivity() {
             previewText = binding.inputPreviewText,
             pasteButton = binding.pasteButton,
             copyButton = binding.copyButton,
+            gameView = mSurfaceView,
         ).apply {
             nativeInit()
             nativeSetAudioEnabled(true)
@@ -33,7 +40,7 @@ class MainActivity : GameActivity() {
         // Track keyboard visibility and height for toolbar positioning
         var lastImeVisible = false
         var lastImeBottom = 0
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
             val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
             val imeVisible = imeInsets.bottom > 0
             if (imeVisible != lastImeVisible || imeInsets.bottom != lastImeBottom) {
@@ -41,7 +48,7 @@ class MainActivity : GameActivity() {
                 lastImeBottom = imeInsets.bottom
                 androidManager.onImeVisibilityChanged(imeVisible, imeInsets.bottom)
             }
-            insets
+            ViewCompat.onApplyWindowInsets(view, insets)
         }
 
         hideSystemBars()
@@ -60,6 +67,12 @@ class MainActivity : GameActivity() {
     override fun onDestroy() {
         androidManager.nativeSetAudioEnabled(false)
         super.onDestroy()
+    }
+
+    // Touches arrive in window coordinates: while the keyboard keeps the game lifted, they must move down with it
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        event.offsetLocation(0f, -mSurfaceView.translationY)
+        return super.onTouchEvent(event)
     }
 
     private fun hideSystemBars() {

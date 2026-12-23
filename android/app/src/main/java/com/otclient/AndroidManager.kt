@@ -3,6 +3,7 @@ package com.otclient
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -19,6 +20,7 @@ class AndroidManager(
     private val previewText: TextView,
     private val pasteButton: ImageButton,
     private val copyButton: ImageButton,
+    private val gameView: View,
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var isImeVisible = false
@@ -26,7 +28,7 @@ class AndroidManager(
     private var pendingPreviewText: String = ""
     private var imeHeight: Int = 0
 
-    // Widget position from C++ (in game pixels, maps 1:1 to screen pixels)
+    // Focused field, from C++, in screen pixels
     private var widgetX: Int = -1
     private var widgetY: Int = -1
     private var widgetW: Int = -1
@@ -85,7 +87,20 @@ class AndroidManager(
             this.widgetH = widgetH
             shouldShowPreview = true
             if (isImeVisible) showPreviewInternal()
+            liftGame()
         }
+    }
+
+    // Slides the game up while the keyboard would cover the focused field. MainActivity.onTouchEvent follows it.
+    private fun liftGame() {
+        var lift = 0f
+        if (isImeVisible && shouldShowPreview && widgetY >= 0) {
+            val toolbar = 48 * context.resources.displayMetrics.density
+            val fieldBottom = widgetY + widgetH
+            val keyboardTop = gameView.height - imeHeight
+            lift = (fieldBottom + toolbar - keyboardTop).coerceIn(0f, imeHeight.toFloat())
+        }
+        gameView.translationY = -lift
     }
 
     fun updateInputPreview(text: String) {
@@ -116,6 +131,7 @@ class AndroidManager(
             } else {
                 hidePreviewInternal(clearText = false)
             }
+            liftGame()
         }
     }
 
@@ -137,10 +153,20 @@ class AndroidManager(
         }
     }
 
+    // Android has no spawnProcess: ask the system for a fresh task and end this process
+    fun restartApp() {
+        handler.post {
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            context.startActivity(Intent.makeRestartActivityTask(launch?.component))
+            Runtime.getRuntime().exit(0)
+        }
+    }
+
     external fun nativeInit()
     external fun nativeSetAudioEnabled(enabled: Boolean)
 
     private fun showPreviewInternal(animate: Boolean = true) {
+        if (widgetY >= 0) return // liftGame keeps the field in view: the bubble would only cover the next field
         previewContainer.animate().cancel()
 
         // Update text and visibility
