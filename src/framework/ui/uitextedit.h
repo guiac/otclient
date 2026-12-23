@@ -94,6 +94,10 @@ public:
     bool isSelectable() { return getProp(PropSelectable); }
     bool isAutoScrolling() { return getProp(PropAutoScroll); }
 
+    // Phones: a tap outside the field being typed and Enter close the on-screen keyboard (no-op on PC)
+    static void onScreenTapped(const UIWidget* pressed);
+    static void onEnterReleased();
+
 protected:
     void updateText() override;
     bool isTextEdit() override { return true; }
@@ -103,7 +107,8 @@ protected:
     void onGeometryChange(const Rect& oldRect, const Rect& newRect) override;
     void onFocusChange(bool focused, Fw::FocusReason reason) override;
     void onVisibilityChange(bool visible) override;
-    void closeKeyboard() const;
+    void openKeyboard();
+    static void closeKeyboard(const UITextEdit* field);
     bool onKeyText(std::string_view keyText) override;
     bool onKeyPress(uint8_t keyCode, int keyboardModifiers, int autoRepeatTicks) override;
     bool onMousePress(const Point& mousePos, Fw::MouseButton button) override;

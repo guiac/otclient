@@ -22,6 +22,7 @@
 #include "uimanager.h"
 #include <framework/graphics/drawpoolmanager.h>
 
+#include "uitextedit.h"
 #include "uiwidget.h"
 #include "framework/core/eventdispatcher.h"
 #include "framework/core/modulemanager.h"
@@ -92,6 +93,8 @@ void UIManager::inputEvent(const InputEvent& event)
             break;
         case Fw::KeyUpInputEvent:
             m_keyboardReceiver->propagateOnKeyUp(event.keyCode, event.keyboardModifiers);
+            if (event.keyCode == Fw::KeyEnter)
+                UITextEdit::onEnterReleased();
             break;
         case Fw::MousePressInputEvent:
             m_mouseReceiver->propagateOnMouseEvent(event.mousePos, widgetList);
@@ -122,6 +125,9 @@ void UIManager::inputEvent(const InputEvent& event)
             break;
         case Fw::MouseReleaseInputEvent:
         {
+            // on release, not on press: closing the keyboard slides the screen back, and the tap would miss its button
+            const auto tappedWidget = m_pressedWidget;
+
             // release dragging widget
             bool accepted = false;
             if (m_draggingWidget && event.mouseButton == Fw::MouseLeftButton)
@@ -150,6 +156,7 @@ void UIManager::inputEvent(const InputEvent& event)
                 else
                     updatePressedWidget(nullptr, event.mousePos, !accepted);
             }
+            UITextEdit::onScreenTapped(tappedWidget.get());
             break;
         }
         case Fw::MouseMoveInputEvent:

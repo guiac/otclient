@@ -53,7 +53,8 @@ namespace {
 
 #if defined(ANDROID) || defined(OTCLIENT_IOS)
 // The field that opened the keyboard: when the focus moves to another field, the old one must not close it
-static const UITextEdit* keyboardField = nullptr;
+static const UITextEdit* keyboardField = nullptr; // compared only: the field may be gone by the time the keyboard closes
+static bool keyboardFieldMultiline = false;
 #endif
 
 UITextEdit::UITextEdit()
@@ -1371,10 +1372,26 @@ void UITextEdit::onGeometryChange(const Rect& oldRect, const Rect& newRect)
     UIWidget::onGeometryChange(oldRect, newRect);
 }
 
-void UITextEdit::closeKeyboard() const
+void UITextEdit::openKeyboard()
 {
 #if defined(ANDROID) || defined(OTCLIENT_IOS)
-    if (keyboardField != this)
+    keyboardField = this;
+    keyboardFieldMultiline = getProp(PropMultiline);
+    // the widget rect lets the platform lift the screen when the keyboard would cover the field
+    const auto& rect = getRect();
+#ifdef ANDROID
+    g_androidManager.showKeyboardSoft();
+    g_androidManager.showInputPreview(keyboardPreview(getText(), isTextHidden()), rect.x(), rect.y(), rect.width(), rect.height());
+#else
+    g_iosWindow.showKeyboard(rect);
+#endif
+#endif
+}
+
+void UITextEdit::closeKeyboard(const UITextEdit* field)
+{
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    if (!keyboardField || keyboardField != field)
         return;
     keyboardField = nullptr;
 #ifdef ANDROID
@@ -1386,10 +1403,26 @@ void UITextEdit::closeKeyboard() const
 #endif
 }
 
+void UITextEdit::onScreenTapped(const UIWidget* pressed)
+{
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    if (pressed != keyboardField)
+        closeKeyboard(keyboardField);
+#endif
+}
+
+void UITextEdit::onEnterReleased()
+{
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    if (!keyboardFieldMultiline)
+        closeKeyboard(keyboardField);
+#endif
+}
+
 void UITextEdit::onVisibilityChange(const bool visible)
 {
     if (!visible) // the window closed with the field still focused
-        closeKeyboard();
+        closeKeyboard(this);
     UIWidget::onVisibilityChange(visible);
 }
 
@@ -1408,25 +1441,13 @@ void UITextEdit::onFocusChange(const bool focused, const Fw::FocusReason reason)
             for (auto parent = getParent(); parent; child = parent, parent = parent->getParent())
                 parent->focusChild(child, reason);
         }
-#ifdef ANDROID
         // Only show keyboard on user interaction (mouse/touch), not programmatic focus
-        if (getProp(PropEditable) && reason == Fw::MouseFocusReason) {
-            keyboardField = this;
-            g_androidManager.showKeyboardSoft();
-            // the widget rect lets the platform lift the screen when the keyboard would cover the field
-            const auto& rect = getRect();
-            g_androidManager.showInputPreview(keyboardPreview(getText(), isTextHidden()), rect.x(), rect.y(), rect.width(), rect.height());
-        }
-#elif defined(OTCLIENT_IOS)
-        if (getProp(PropEditable) && reason == Fw::MouseFocusReason) {
-            keyboardField = this;
-            g_iosWindow.showKeyboard(getRect());
-        }
-#endif
+        if (getProp(PropEditable) && reason == Fw::MouseFocusReason)
+            openKeyboard();
     } else if (getProp(PropSelectable))
         clearSelection();
     if (!focused)
-        closeKeyboard();
+        closeKeyboard(this);
     UIWidget::onFocusChange(focused, reason);
 }
 
@@ -1680,19 +1701,8 @@ bool UITextEdit::onMousePress(const Point& mousePos, const Fw::MouseButton butto
         return true;
 
     if (button == Fw::MouseLeftButton) {
-#ifdef ANDROID
-        if (getProp(PropEditable)) {
-            keyboardField = this;
-            g_androidManager.showKeyboardSoft();
-            const auto& rect = getRect();
-            g_androidManager.showInputPreview(keyboardPreview(getText(), isTextHidden()), rect.x(), rect.y(), rect.width(), rect.height());
-        }
-#elif defined(OTCLIENT_IOS)
-        if (getProp(PropEditable)) {
-            keyboardField = this;
-            g_iosWindow.showKeyboard(getRect());
-        }
-#endif
+        if (getProp(PropEditable))
+            openKeyboard();
         const int pos = getTextPos(mousePos);
         if (pos >= 0) {
             const int mods = g_window.getKeyboardModifiers();
