@@ -44,6 +44,7 @@ public:
 
     void unZipAssetData();
     void restartApp();
+    void openUrl(const std::string& url);
 
     std::string getClipboardText();
     void setClipboardText(const std::string& text);
@@ -68,6 +69,7 @@ private:
     jmethodID m_midGetClipboardText;
     jmethodID m_midSetClipboardText;
     jmethodID m_midRestartApp;
+    jmethodID m_midOpenUrl;
 };
 
 extern AndroidManager g_androidManager;

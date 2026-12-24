@@ -36,6 +36,7 @@
 #include <filesystem>
 #endif
 #ifdef ANDROID
+#include "androidmanager.h"
 #include <errno.h>
 #else
 #include <execinfo.h>
@@ -165,6 +166,9 @@ bool Platform::openUrl(std::string url, bool now)
     const auto& action = [url] {
 #if defined(OTCLIENT_IOS)
         iosOpenUrl(url);
+        return true;
+#elif defined(ANDROID)
+        g_androidManager.openUrl(url);
         return true;
 #elif defined(__APPLE__)
         return system(fmt::format("open {}", url).c_str()) == 0;

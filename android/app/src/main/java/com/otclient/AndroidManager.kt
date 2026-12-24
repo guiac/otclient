@@ -1,9 +1,11 @@
 package com.otclient
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -11,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.isVisible
 
 class AndroidManager(
@@ -150,6 +153,16 @@ class AndroidManager(
             clipboard.setPrimaryClip(ClipData.newPlainText("OTClient", text))
             // Refresh paste button visibility after clipboard change
             pasteButton.visibility = View.VISIBLE
+        }
+    }
+
+    fun openUrl(url: String) {
+        handler.post {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(context, url, Toast.LENGTH_LONG).show() // no browser: show the address
+            }
         }
     }
 

@@ -514,6 +514,10 @@ function applyHudScale()
         local onLogin = login and login:isVisible() and not controller.ui:isVisible()
         local height = math.min(g_window.getWidth(), g_window.getHeight())
         scale = math.max(scale, math.floor(height / (onLogin and 360 or 540) * 2 + 0.1) / 2)
+        local app = modules.game_celular and modules.game_celular.Celular
+        if app and app.entradaSozinha() then -- the app's own login screen sizes itself
+            scale = 1
+        end
     end
     if scale ~= g_window.getDisplayDensity() then
         g_app.setHUDScale(scale)
