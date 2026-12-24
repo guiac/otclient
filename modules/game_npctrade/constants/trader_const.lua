@@ -10,7 +10,9 @@ controllerNpcTrader.SELL = 2
 -- UI LAYOUT CONSTANTS
 -- ==============================================================================================
 controllerNpcTrader.DEFAULT_CONSOLE_WIDTH = 395
-controllerNpcTrader.TRADE_CONSOLE_WIDTH = 600
+-- on the phone the open shop takes the whole window, without the dialog beside it
+controllerNpcTrader.shopOnly = g_platform.isMobile()
+controllerNpcTrader.TRADE_CONSOLE_WIDTH = controllerNpcTrader.shopOnly and 216 or 600
 
 -- ==============================================================================================
 -- VIRTUAL SCROLLING CONSTANTS

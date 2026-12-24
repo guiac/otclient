@@ -99,7 +99,8 @@ static OTGameView* s_view = nil;
 - (void)keyboardChanged:(NSNotification*)note
 {
     const CGRect frame = [note.userInfo[UIKeyboardFrameEndUserInfoKey] CGRectValue];
-    _keyboardTop = frame.origin.y;
+    // from the screen to this view, which starts below the camera cutout; center ignores the lift
+    _keyboardTop = frame.origin.y - (self.center.y - self.bounds.size.height / 2);
     [self liftAboveKeyboard];
 }
 
@@ -139,11 +140,29 @@ static OTGameView* s_view = nil;
 @end
 
 @implementation OTViewController
-- (void)loadView { self.view = [[OTGameView alloc] initWithFrame:UIScreen.mainScreen.bounds]; }
+{
+    OTGameView* _game;
+}
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.blackColor;
+    _game = [[OTGameView alloc] initWithFrame:self.view.bounds];
+    [self.view addSubview:_game];
+}
+// the game stays clear of the camera cutout and of the home bar; bounds and center, because the keyboard lift is a transform
+- (void)viewDidLayoutSubviews
+{
+    [super viewDidLayoutSubviews];
+    const CGRect area = UIEdgeInsetsInsetRect(self.view.bounds, self.view.safeAreaInsets);
+    _game.bounds = CGRectMake(0, 0, area.size.width, area.size.height);
+    _game.center = CGPointMake(CGRectGetMidX(area), CGRectGetMidY(area));
+    [_game layoutIfNeeded];
+}
 - (BOOL)prefersStatusBarHidden { return YES; }
 - (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
 - (UIRectEdge)preferredScreenEdgesDeferringSystemGestures { return UIRectEdgeAll; }
-- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskLandscape; }
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskPortrait; }
 @end
 
 // The bundle is read-only and the client writes to its folder (downloaded images, settings): a new version copies the

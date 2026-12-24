@@ -38,6 +38,7 @@ AndroidWindow::AndroidWindow() {
 
     m_keyMap[AndroidWindow::KEY_ENTER] = Fw::KeyEnter;
     m_keyMap[AndroidWindow::KEY_BACKSPACE] = Fw::KeyBackspace;
+    m_keyMap[AndroidWindow::KEY_BACK] = Fw::KeyEscape; // closes the open window, as Escape on PC
 }
 
 AndroidWindow::~AndroidWindow() {
@@ -46,6 +47,8 @@ AndroidWindow::~AndroidWindow() {
 
 AndroidWindow::KeyCode AndroidWindow::NativeEvent::getKeyCodeFromInt(int keyCode) {
     switch (keyCode) {
+        case 4:
+            return KEY_BACK;
         case 66:
             return KEY_ENTER;
         case 67:

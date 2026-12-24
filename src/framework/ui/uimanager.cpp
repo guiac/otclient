@@ -78,6 +78,33 @@ void UIManager::render(DrawPoolType drawPane) const
 
 void UIManager::resize(const Size& size) const { m_rootWidget->setSize(size); }
 
+// Phones have no wheel: a swipe scrolls what is under the finger. rootWidget.onTouchScrollStart (Lua) finds what scrolls there;
+// when it does, the press is dropped, so lifting the finger clicks nothing. Otherwise the swipe drags, as with the mouse.
+bool UIManager::touchScrollMove(const InputEvent& event)
+{
+    if (m_touchScroll == TouchScroll::Undecided && m_pressedWidget && !m_draggingWidget) {
+        constexpr int swipeThreshold = 8;
+        if ((event.mousePos - m_touchStart).length() < swipeThreshold)
+            return m_pressedWidget->isDraggable();
+
+        m_touchScroll = TouchScroll::None;
+        if (m_rootWidget->callLuaField<bool>("onTouchScrollStart", m_pressedWidget, m_touchStart, event.mousePos, stdext::millis() - m_touchTicks)) {
+            m_touchScroll = TouchScroll::Scrolling;
+            if (m_pressedWidget) {
+                if (m_pressedWidget->isOnHtml())
+                    updatePressedWidgetHTML(UIWidgetList{}, event.mousePos, false);
+                else
+                    updatePressedWidget(nullptr, event.mousePos, false);
+            }
+        }
+    }
+    if (m_touchScroll != TouchScroll::Scrolling)
+        return false;
+
+    m_rootWidget->callLuaField("onTouchScroll", event.mousePos);
+    return true;
+}
+
 void UIManager::inputEvent(const InputEvent& event)
 {
     UIWidgetList widgetList;
@@ -97,6 +124,11 @@ void UIManager::inputEvent(const InputEvent& event)
                 UITextEdit::onEnterReleased();
             break;
         case Fw::MousePressInputEvent:
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+            m_touchScroll = TouchScroll::Undecided;
+            m_touchStart = event.mousePos;
+            m_touchTicks = stdext::millis();
+#endif
             m_mouseReceiver->propagateOnMouseEvent(event.mousePos, widgetList);
 
             if (event.mouseButton == Fw::MouseLeftButton && m_mouseReceiver->isVisible()) {
@@ -125,6 +157,11 @@ void UIManager::inputEvent(const InputEvent& event)
             break;
         case Fw::MouseReleaseInputEvent:
         {
+            if (std::exchange(m_touchScroll, TouchScroll::None) == TouchScroll::Scrolling) {
+                m_rootWidget->callLuaField("onTouchScrollEnd", event.mousePos);
+                break;
+            }
+
             // on release, not on press: closing the keyboard slides the screen back, and the tap would miss its button
             const auto tappedWidget = m_pressedWidget;
 
@@ -161,6 +198,9 @@ void UIManager::inputEvent(const InputEvent& event)
         }
         case Fw::MouseMoveInputEvent:
         {
+            if (touchScrollMove(event))
+                break;
+
             // start dragging when moving a pressed widget
             if (m_pressedWidget && m_pressedWidget->isDraggable() && m_draggingWidget != m_pressedWidget) {
                 // only drags when moving more than 4 pixels

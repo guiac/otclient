@@ -123,7 +123,7 @@
     src="images/ui/miniwindow" onescape="self:onCloseNpcTrade()" onkeydown="self:onConsoleKeyPress(event)">
 
     <!-- Left Panel -->
-    <div class="leftPanel" >
+    <div class="leftPanel" *visible="not (self.isTradeOpen and self.shopOnly)" *width="self.isTradeOpen and self.shopOnly and 1 or 395">
         <scrollablepanel id="consoleBuffer" inverted-scroll="true" always-scroll-maximum="true" class="panelConsole panelBase" style="overflow: scroll; padding: 4px;" layout="type: verticalBox; align-bottom: true" placement="top-left">
         </scrollablepanel>
 
@@ -143,7 +143,7 @@
         <button id="chatModeButton" class="bottonChat" placement="bottom-left" onclick="self:toggleChatMode()">{{self.chatMode}}</button>
     </div>
 
-    <div class="verticalSep VerticalSeparator" *visible="self.isTradeOpen"></div>
+    <div class="verticalSep VerticalSeparator" *visible="self.isTradeOpen and not self.shopOnly"></div>
 
     <!-- Right Panel (Trade) -->
     <div class="rightPanel" *visible="self.isTradeOpen">

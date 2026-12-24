@@ -120,51 +120,50 @@ local mobileChatOpen = false
 local MOBILE_CHAT_HEIGHT = 120
 local MOBILE_BOTTOM_BARS = { 'gameBottomStatsBarPanel', 'gameBottomActionPanel', 'gameBottomCooldownPanel' }
 
--- The server only sends 8 tiles to the left of the player (17 across with him in the middle), less than a wide phone can
--- show: the map is as tall as the screen and as wide as those 17 tiles, so everything on screen is known map, never black.
--- The sides are plain and hold the joystick and the buttons (game_celular).
-local MOBILE_MAP_WIDTH = 17
-local MOBILE_MAP_HEIGHT = 11
-local MOBILE_SIDE_COLOR = '#120D10'
-local mobileColumns = {}
+-- Phones are held upright: the character strip on top, a square map as wide as the screen, and the thumbs below it
+-- (game_celular). The server sends 6 rows above the player, so 13 is the most that never shows black; shorter phones lose
+-- rows before the buttons lose room. Measures in pixels of a 1080-wide screen.
+local MOBILE_MAP_COLUMNS = 13
+local MOBILE_TOP = 196
+local MOBILE_CONTROLS = 860
+local MOBILE_BACKGROUND = '#120D10'
+local mobileBackground
 
-local function fitMobileZoom()
-    local size = gameMapPanel:getSize()
-    if currentViewMode ~= 2 or size.height <= 0 then
-        return
+-- unit: size of one sketch pixel in interface points; rows: tiles from top to bottom
+function getMobileLayout()
+    local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
+    local unit = math.min(width / 1080, height / 1700)
+    local tile = width / MOBILE_MAP_COLUMNS
+    local rows = 13
+    while rows > 7 and height - (MOBILE_TOP + MOBILE_CONTROLS) * unit < rows * tile do
+        rows = rows - 2
     end
-    local zoom = 11
-    while zoom > 5 and math.floor(zoom * size.width / size.height) > MOBILE_MAP_WIDTH do
-        zoom = zoom - 2
-    end
-    gameMapPanel:setZoom(zoom)
+    local top = math.floor(MOBILE_TOP * unit)
+    return { unit = unit, rows = rows, top = top, bottom = height - top - math.floor(rows * tile) }
 end
 
 local function setMobileMap(on)
-    local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
-    local side = math.max(0, math.ceil((width - height * MOBILE_MAP_WIDTH / MOBILE_MAP_HEIGHT) / 2))
-    for _, column in ipairs(mobileColumns) do
-        column:setVisible(on)
-        column:setWidth(side)
+    local layout = getMobileLayout()
+    mobileBackground:setVisible(on)
+    gameMapPanel:setMarginLeft(0)
+    gameMapPanel:setMarginRight(0)
+    gameMapPanel:setMarginTop(on and layout.top or 1)
+    gameMapPanel:setMarginBottom(on and layout.bottom or 1)
+    if on then
+        addEvent(function()
+            if currentViewMode == 2 and gameMapPanel:getHeight() > 0 then
+                gameMapPanel:setZoom(layout.rows)
+            end
+        end)
     end
-    gameMapPanel:setMarginLeft(on and side or 0)
-    gameMapPanel:setMarginRight(on and side or 0)
-    gameMapPanel:setMarginTop(on and 0 or 1)
-    gameMapPanel:setMarginBottom(on and 0 or 1)
-    addEvent(fitMobileZoom)
 end
 
-local function createMobileColumns()
-    for _, side in ipairs({ AnchorLeft, AnchorRight }) do
-        local column = g_ui.createWidget('UIWidget')
-        gameRootPanel:insertChild(1, column)
-        column:setBackgroundColor(MOBILE_SIDE_COLOR)
-        column:setFocusable(false)
-        column:addAnchor(AnchorTop, 'parent', AnchorTop)
-        column:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-        column:addAnchor(side, 'parent', side)
-        table.insert(mobileColumns, column)
-    end
+local function createMobileBackground()
+    mobileBackground = g_ui.createWidget('UIWidget')
+    gameRootPanel:insertChild(1, mobileBackground)
+    mobileBackground:setBackgroundColor(MOBILE_BACKGROUND)
+    mobileBackground:setFocusable(false)
+    mobileBackground:fill('parent')
     connect(gameRootPanel, { onGeometryChange = function(_, oldRect, newRect)
         if currentViewMode == 2 and (oldRect.width ~= newRect.width or oldRect.height ~= newRect.height) then
             addEvent(function() setMobileMap(currentViewMode == 2) end)
@@ -227,7 +226,7 @@ function init()
 
     bottomSplitter = gameRootPanel:getChildById('bottomSplitter')
     if g_platform.isMobile() then
-        createMobileColumns()
+        createMobileBackground()
         -- the bars appear and grow after the login
         for _, id in ipairs(MOBILE_BOTTOM_BARS) do
             connect(gameRootPanel:getChildById(id), {

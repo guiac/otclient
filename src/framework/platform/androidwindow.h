@@ -36,6 +36,7 @@ class AndroidWindow : public PlatformWindow
 {
     enum KeyCode {
         KEY_UNDEFINED,
+        KEY_BACK = 4,
         KEY_BACKSPACE = 66,
         KEY_ENTER = 67
     };

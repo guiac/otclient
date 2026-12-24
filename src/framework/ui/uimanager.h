@@ -91,6 +91,7 @@ protected:
 
 private:
     void registerGlobalAliases(const OTMLDocumentPtr& doc);
+    bool touchScrollMove(const InputEvent& event);
 
     UIWidgetPtr m_rootWidget;
     UIWidgetPtr m_mouseReceiver;
@@ -107,6 +108,12 @@ private:
     std::unordered_map<std::string, std::string> m_globalAliases;
     std::string m_hoveredText;
     UIWidgetList m_destroyedWidgets;
+
+    // finger scrolling (phones): decided once per touch, after the finger has moved enough to tell a swipe from a tap
+    enum class TouchScroll : uint8_t { None, Undecided, Scrolling };
+    TouchScroll m_touchScroll{ TouchScroll::None };
+    Point m_touchStart;
+    ticks_t m_touchTicks{ 0 };
     ScheduledEventPtr m_checkEvent;
 };
 
