@@ -8,7 +8,8 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.EditorInfo
 
 class FakeEditText : View, View.OnKeyListener {
-    lateinit var ic: InputConnection
+    // stays null until the soft keyboard opens: a hardware key pressed before that must not crash the game
+    private var ic: InputConnection? = null
 
     init {
         isFocusableInTouchMode = true
@@ -24,6 +25,11 @@ class FakeEditText : View, View.OnKeyListener {
 
     constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(context, attrs, defStyleAttr, defStyleRes)
 
+    fun commitText(text: String) {
+        val connection = ic ?: NativeInputConnection(this, true).also { ic = it }
+        connection.commitText(text, 1)
+    }
+
     override fun onCheckIsTextEditor(): Boolean {
         return true
     }
@@ -32,7 +38,7 @@ class FakeEditText : View, View.OnKeyListener {
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
         if (event.isPrintingKey || keyCode == KeyEvent.KEYCODE_SPACE) {
             if (event.action == KeyEvent.ACTION_DOWN) {
-                ic.commitText(event.unicodeChar.toChar().toString(), 1)
+                commitText(event.unicodeChar.toChar().toString())
             }
             return true
         }

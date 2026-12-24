@@ -39,7 +39,7 @@ class AndroidManager(
             val clipText = getClipboardText()
             if (clipText.isNotEmpty() && editText.visibility == View.VISIBLE) {
                 try {
-                    editText.ic.commitText(clipText, 1)
+                    editText.commitText(clipText)
                 } catch (_: Exception) { }
             }
         }
