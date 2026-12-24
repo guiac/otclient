@@ -126,20 +126,35 @@ local MOBILE_BOTTOM_BARS = { 'gameBottomStatsBarPanel', 'gameBottomActionPanel',
 local MOBILE_MAP_COLUMNS = 13
 local MOBILE_TOP = 196
 local MOBILE_CONTROLS = 860
+-- When the server grants the tall map (10 rows above, 11 below) it fills everything between the character strip and the tab
+-- bar, behind the buttons. An older server ignores the request and the square map stays.
+local MOBILE_TABS = 128
+local MOBILE_TALL_ROWS = 21
+local MOBILE_TALL_MAX_COLUMNS = 12
+local mobileTallMap = false
 local MOBILE_BACKGROUND = '#120D10'
 local mobileBackground
 
--- unit: size of one sketch pixel in interface points; rows: tiles from top to bottom
+-- unit: size of one sketch pixel in interface points; rows: tiles from top to bottom; controls: height of the thumbs' area
 function getMobileLayout()
     local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
     local unit = math.min(width / 1080, height / 1700)
+    if mobileTallMap then
+        local top, bottom = math.floor(MOBILE_TOP * unit), math.floor(MOBILE_TABS * unit)
+        local rows = MOBILE_TALL_ROWS
+        while rows > 7 and width * rows / (height - top - bottom) > MOBILE_TALL_MAX_COLUMNS do
+            rows = rows - 2
+        end
+        return { unit = unit, rows = rows, top = top, bottom = bottom, controls = math.floor(MOBILE_CONTROLS * unit), tall = true }
+    end
     local tile = width / MOBILE_MAP_COLUMNS
     local rows = 13
     while rows > 7 and height - (MOBILE_TOP + MOBILE_CONTROLS) * unit < rows * tile do
         rows = rows - 2
     end
     local top = math.floor(MOBILE_TOP * unit)
-    return { unit = unit, rows = rows, top = top, bottom = height - top - math.floor(rows * tile) }
+    local bottom = height - top - math.floor(rows * tile)
+    return { unit = unit, rows = rows, top = top, bottom = bottom, controls = bottom }
 end
 
 local function setMobileMap(on)
@@ -158,7 +173,25 @@ local function setMobileMap(on)
     end
 end
 
+local mobileMapEvents = {
+    onGameStart = function()
+        g_game.enableFeature(GameChangeMapAwareRange)
+        g_game.changeMapAwareRange(18, 22)
+    end,
+    onMapChangeAwareRange = function(_, height)
+        mobileTallMap = height >= 22
+        setMobileMap(currentViewMode == 2)
+        if modules.game_celular then
+            modules.game_celular.Celular.redesenhar()
+        end
+    end,
+    onGameEnd = function()
+        mobileTallMap = false
+    end
+}
+
 local function createMobileBackground()
+    connect(g_game, mobileMapEvents)
     mobileBackground = g_ui.createWidget('UIWidget')
     gameRootPanel:insertChild(1, mobileBackground)
     mobileBackground:setBackgroundColor(MOBILE_BACKGROUND)
@@ -378,6 +411,9 @@ function terminate()
         onGameEnd = onGameEnd,
         onLoginAdvice = onLoginAdvice
     })
+    if g_platform.isMobile() then
+        disconnect(g_game, mobileMapEvents)
+    end
 
     for k, v in pairs(panelsList) do
         disconnect(v.checkbox, {
