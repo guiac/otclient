@@ -26,6 +26,7 @@ class MainActivity : GameActivity() {
         super.onCreate(savedInstanceState)
         // GameActivity replaces the manifest's mode; without this a keyboard left open comes back over the login window
         window.setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        window.addFlags(LayoutParams.FLAG_KEEP_SCREEN_ON) // a sleeping screen pauses the app: it would stop the first download and drop the player
         // the game draws under the bars and the keyboard; AndroidManager decides how far it slides up while typing
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // the strip around the camera gets the dark colour of the phone screen (game_celular) instead of black, and the game stays out of it
