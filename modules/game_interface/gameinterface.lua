@@ -129,6 +129,7 @@ local MOBILE_CONTROLS = 860
 -- When the server grants the tall map (10 rows above, 11 below) it fills everything between the character strip and the tab
 -- bar, behind the buttons. An older server ignores the request and the square map stays.
 local mobileTabs = 128
+local mobileHeader = 0 -- pinned panel between the character strip and the map
 local MOBILE_TALL_ROWS = 21
 local MOBILE_TALL_MAX_COLUMNS = 12
 local mobileTallMap = false
@@ -140,7 +141,7 @@ function getMobileLayout()
     local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
     local unit = math.min(width / 1080, height / 1700)
     if mobileTallMap then
-        local top, bottom = math.floor(MOBILE_TOP * unit), math.floor(mobileTabs * unit)
+        local top, bottom = math.floor((MOBILE_TOP + mobileHeader) * unit), math.floor(mobileTabs * unit)
         local rows = MOBILE_TALL_ROWS
         while rows > 7 and width * rows / (height - top - bottom) > MOBILE_TALL_MAX_COLUMNS do
             rows = rows - 2
@@ -177,6 +178,14 @@ end
 function setMobileTabs(height)
     if mobileTabs ~= height then
         mobileTabs = height
+        setMobileMap(currentViewMode == 2)
+    end
+end
+
+-- height of the pinned panel; the tall map shrinks to make room for it, so nothing is covered
+function setMobileHeader(height)
+    if mobileHeader ~= height then
+        mobileHeader = height
         setMobileMap(currentViewMode == 2)
     end
 end
