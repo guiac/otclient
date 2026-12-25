@@ -95,7 +95,29 @@ Canary: void ProtocolGame::sendTibiaTime(int32_t time)
     end
 end
 
+local function loadMinimapFile()
+    g_minimap.clean()
+
+    local minimapFile = '/minimap'
+    local loadFnc = nil
+
+    if otmm then
+        minimapFile = minimapFile .. '.otmm'
+        loadFnc = g_minimap.loadOtmm
+    else
+        minimapFile = minimapFile .. '_' .. g_game.getClientVersion() .. '.otcm'
+        loadFnc = g_map.loadOtcm
+    end
+
+    if g_resources.fileExists(minimapFile) then
+        loadFnc(minimapFile)
+    end
+end
+
 function mapController:onInit()
+    if g_platform.isMobile() then
+        loadMinimapFile()
+    end
     self.ui.minimapBorder.minimap:getChildById('floorUpButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('floorDownButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('zoomInButton'):hide()
@@ -112,22 +134,9 @@ function mapController:onGameStart()
         onPositionChange = onPositionChange
     }):execute()
 
-    -- Load Map
-    g_minimap.clean()
-
-    local minimapFile = '/minimap'
-    local loadFnc = nil
-
-    if otmm then
-        minimapFile = minimapFile .. '.otmm'
-        loadFnc = g_minimap.loadOtmm
-    else
-        minimapFile = minimapFile .. '_' .. g_game.getClientVersion() .. '.otcm'
-        loadFnc = g_map.loadOtcm
-    end
-
-    if g_resources.fileExists(minimapFile) then
-        loadFnc(minimapFile)
+    -- No celular o arquivo é lido uma vez, ao abrir o app: aqui o mapa já chegou, e ler de novo apagaria a volta do jogador
+    if not g_platform.isMobile() then
+        loadMinimapFile()
     end
 
     self.ui.minimapBorder.minimap:load()
