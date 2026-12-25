@@ -128,7 +128,7 @@ local MOBILE_TOP = 196
 local MOBILE_CONTROLS = 860
 -- When the server grants the tall map (10 rows above, 11 below) it fills everything between the character strip and the tab
 -- bar, behind the buttons. An older server ignores the request and the square map stays.
-local MOBILE_TABS = 128
+local mobileTabs = 128
 local MOBILE_TALL_ROWS = 21
 local MOBILE_TALL_MAX_COLUMNS = 12
 local mobileTallMap = false
@@ -140,7 +140,7 @@ function getMobileLayout()
     local width, height = gameRootPanel:getWidth(), gameRootPanel:getHeight()
     local unit = math.min(width / 1080, height / 1700)
     if mobileTallMap then
-        local top, bottom = math.floor(MOBILE_TOP * unit), math.floor(MOBILE_TABS * unit)
+        local top, bottom = math.floor(MOBILE_TOP * unit), math.floor(mobileTabs * unit)
         local rows = MOBILE_TALL_ROWS
         while rows > 7 and width * rows / (height - top - bottom) > MOBILE_TALL_MAX_COLUMNS do
             rows = rows - 2
@@ -170,6 +170,14 @@ local function setMobileMap(on)
                 gameMapPanel:setZoom(layout.rows)
             end
         end)
+    end
+end
+
+-- height of the tab bar; 0 when the app hides it and the map goes down to the edge
+function setMobileTabs(height)
+    if mobileTabs ~= height then
+        mobileTabs = height
+        setMobileMap(currentViewMode == 2)
     end
 end
 
@@ -1173,7 +1181,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
         end
         local shortcut = modules.game_shortcuts.getShortcut()
         if shortcut == "" and modules.game_celular and
-            modules.game_celular.onMapTap(useThing, creatureThing, attackCreature) then
+            modules.game_celular.onMapTap(useThing, creatureThing, attackCreature, autoWalkPos) then
             return true
         end
         if shortcut == "look" then

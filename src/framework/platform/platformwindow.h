@@ -139,7 +139,9 @@ public:
 
     // Touch screens: a finger that goes down inside the pad belongs to the on-screen joystick until it is lifted and never
     // becomes a mouse event, so the player walks with one thumb and plays with the other
-    void setTouchPad(const Rect& rect);
+    // floating: the pad is a free area of the screen. Only a drag walks; a finger lifted where it landed is a normal tap
+    void setTouchPad(const Rect& rect, bool floating);
+    Point getTouchPadOrigin();
     bool isTouchPadPressed();
     Point getTouchPadPosition();
 
@@ -156,6 +158,7 @@ protected:
     enum class TouchAction { Down, Move, Up };
     // pos in interface pixels. Tap = left click, tap longer than half a second = right click
     void processTouch(TouchAction action, int finger, const Point& pos);
+    void processTouchAsMouse(TouchAction action, int finger, const Point& pos);
 
     void processKeyDown(Fw::Key keyCode);
     void processKeyUp(Fw::Key keyCode);
@@ -194,6 +197,10 @@ private:
     Rect m_touchPad;
     Point m_touchPadPos;
     int m_touchPadFinger{ -1 };
+    bool m_touchPadFloating{ false };
+    bool m_touchPadMoved{ false };
+    Point m_touchPadOrigin;
+    ticks_t m_touchPadTicks{ 0 };
 
     int m_mouseFinger{ -1 }; // the engine has a single pointer: the first finger outside the pad owns it
     Point m_touchPressPos;

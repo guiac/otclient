@@ -81,10 +81,11 @@ void PlatformWindow::setTitleBarColorRGB(uint8_t r, uint8_t g, uint8_t b)
     setTitleBarColor(Color(r, g, b));
 }
 
-void PlatformWindow::setTouchPad(const Rect& rect)
+void PlatformWindow::setTouchPad(const Rect& rect, const bool floating)
 {
     std::scoped_lock lock(m_touchPadMutex);
     m_touchPad = rect;
+    m_touchPadFloating = floating;
     if (!rect.isValid())
         m_touchPadFinger = -1;
 }
@@ -92,7 +93,13 @@ void PlatformWindow::setTouchPad(const Rect& rect)
 bool PlatformWindow::isTouchPadPressed()
 {
     std::scoped_lock lock(m_touchPadMutex);
-    return m_touchPadFinger != -1;
+    return m_touchPadFinger != -1 && (!m_touchPadFloating || m_touchPadMoved);
+}
+
+Point PlatformWindow::getTouchPadOrigin()
+{
+    std::scoped_lock lock(m_touchPadMutex);
+    return m_touchPadOrigin;
 }
 
 Point PlatformWindow::getTouchPadPosition()
@@ -103,20 +110,45 @@ Point PlatformWindow::getTouchPadPosition()
 
 void PlatformWindow::processTouch(const TouchAction action, const int finger, const Point& pos)
 {
-    constexpr int dragThreshold = 15;
-    constexpr int longPressMs = 500;
+    constexpr int dragThreshold = 10;
 
+    ticks_t tapTicks = 0;
+    Point tapPos;
     {
         std::scoped_lock lock(m_touchPadMutex);
-        if (action == TouchAction::Down && m_touchPadFinger == -1 && m_touchPad.isValid() && m_touchPad.contains(pos))
+        if (action == TouchAction::Down && m_touchPadFinger == -1 && m_touchPad.isValid() && m_touchPad.contains(pos)) {
             m_touchPadFinger = finger;
+            m_touchPadOrigin = pos;
+            m_touchPadMoved = false;
+            m_touchPadTicks = stdext::millis();
+        }
         if (finger == m_touchPadFinger) {
             m_touchPadPos = pos;
-            if (action == TouchAction::Up)
-                m_touchPadFinger = -1;
-            return;
+            if (std::abs(pos.x - m_touchPadOrigin.x) > dragThreshold || std::abs(pos.y - m_touchPadOrigin.y) > dragThreshold)
+                m_touchPadMoved = true;
+            if (action != TouchAction::Up)
+                return;
+            m_touchPadFinger = -1;
+            if (!m_touchPadFloating || m_touchPadMoved || m_mouseFinger != -1)
+                return;
+            tapTicks = m_touchPadTicks;
+            tapPos = m_touchPadOrigin;
         }
     }
+
+    if (tapTicks != 0) {
+        processTouchAsMouse(TouchAction::Down, finger, tapPos);
+        m_touchPressTicks = tapTicks;
+        processTouchAsMouse(TouchAction::Up, finger, tapPos);
+        return;
+    }
+    processTouchAsMouse(action, finger, pos);
+}
+
+void PlatformWindow::processTouchAsMouse(const TouchAction action, const int finger, const Point& pos)
+{
+    constexpr int dragThreshold = 15;
+    constexpr int longPressMs = 500;
 
     if (action == TouchAction::Down && m_mouseFinger == -1)
         m_mouseFinger = finger;

@@ -429,6 +429,7 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_window", "setTouchPad", &PlatformWindow::setTouchPad, &g_window);
     g_lua.bindSingletonFunction("g_window", "isTouchPadPressed", &PlatformWindow::isTouchPadPressed, &g_window);
     g_lua.bindSingletonFunction("g_window", "getTouchPadPosition", &PlatformWindow::getTouchPadPosition, &g_window);
+    g_lua.bindSingletonFunction("g_window", "getTouchPadOrigin", &PlatformWindow::getTouchPadOrigin, &g_window);
     g_lua.bindSingletonFunction("g_window", "setClipboardText", &PlatformWindow::setClipboardText, &g_window);
     g_lua.bindSingletonFunction("g_window", "getDisplaySize", &PlatformWindow::getDisplaySize, &g_window);
     g_lua.bindSingletonFunction("g_window", "getClipboardText", &PlatformWindow::getClipboardText, &g_window);

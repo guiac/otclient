@@ -5,6 +5,8 @@ local keypadMousePos = {x=0.5, y=0.5}
 local firstStep = true
 local moveListener
 local releaseListener
+local mode = 'fixed' -- 'fixed', 'floating' (born under the finger that drags inside the zone) or 'off'
+local zone
 
 function init()
   if not g_platform.isMobile() then return end
@@ -24,7 +26,7 @@ function terminate()
   if not g_platform.isMobile() then return end
 
   removeEvent(keypadUpdateEvent)
-  g_window.setTouchPad({x=0, y=0, width=0, height=0})
+  g_window.setTouchPad({x=0, y=0, width=0, height=0}, false)
 
   disconnect(keypad, { onGeometryChange = updateTouchPad, onVisibilityChange = updateTouchPad })
 
@@ -71,7 +73,24 @@ end
 -- The finger on the pad belongs to it until lifted (g_window.setTouchPad), so another finger can tap the map and the
 -- buttons while walking. The window tells where that finger is.
 function updateTouchPad()
-  g_window.setTouchPad(keypad:isVisible() and overlay:isVisible() and keypad:getRect() or {x=0, y=0, width=0, height=0})
+  local on = keypad:isVisible() and overlay:isVisible() and mode ~= 'off'
+  local area = on and (mode == 'floating' and zone() or mode == 'fixed' and keypad:getRect())
+  g_window.setTouchPad(area or {x=0, y=0, width=0, height=0}, mode == 'floating')
+end
+
+-- getZone (floating only): function that returns the rect where a drag walks; a tap there still reaches what is under it
+function setMode(newMode, getZone)
+  mode, zone = newMode, getZone
+  keypad:setPhantom(mode ~= 'fixed')
+  keypad:setOpacity(mode == 'fixed' and 1 or 0)
+  updateTouchPad()
+end
+
+local function showUnderFinger()
+  local origin = g_window.getTouchPadOrigin()
+  keypad:setMarginLeft(origin.x - keypad:getWidth() / 2 - overlay:getX())
+  keypad:setMarginBottom(overlay:getY() + overlay:getHeight() - origin.y - keypad:getHeight() / 2)
+  keypad:setOpacity(0.9)
 end
 
 function executeWalk()
@@ -85,12 +104,20 @@ function executeWalk()
       keypad.pointer:setMarginTop(0)
       keypad.pointer:setMarginLeft(0)
     end
+    if mode == 'floating' and keypad:getOpacity() > 0 then keypad:setOpacity(0) end
     return
   end
 
+  if mode == 'floating' and keypad:getOpacity() == 0 then
+    showUnderFinger()
+  end
+
   local pos = g_window.getTouchPadPosition()
-  keypadMousePos = {x=(pos.x - keypad:getX()) / keypad:getWidth(),
-                    y=(pos.y - keypad:getY()) / keypad:getHeight()}
+  local center = keypad:getRect()
+  center = {x=center.x + center.width / 2, y=center.y + center.height / 2}
+  if mode == 'floating' then center = g_window.getTouchPadOrigin() end -- the widget only moves on the next frame
+  keypadMousePos = {x=0.5 + (pos.x - center.x) / keypad:getWidth(),
+                    y=0.5 + (pos.y - center.y) / keypad:getHeight()}
   keypadMousePos.x = math.min(1, math.max(0, keypadMousePos.x))
   keypadMousePos.y = math.min(1, math.max(0, keypadMousePos.y))
   local angle = math.atan2(keypadMousePos.x - 0.5, keypadMousePos.y - 0.5)
