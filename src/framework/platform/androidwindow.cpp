@@ -214,6 +214,9 @@ void AndroidWindow::poll() {
             case TOUCH_UP:
                 touch(TouchAction::Up);
                 break;
+            case TOUCH_CANCEL:
+                touch(TouchAction::Cancel);
+                break;
             case TOUCH_MOTION:
                 touch(TouchAction::Move);
                 break;
@@ -480,7 +483,7 @@ void AndroidWindow::processNativeInputEvents() {
                     break;
                 case AMOTION_EVENT_ACTION_MOVE:
                 case AMOTION_EVENT_ACTION_CANCEL: { // cancel: the system took the gesture, every finger is gone
-                    const auto type = (action & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_MOVE ? TOUCH_MOTION : TOUCH_UP;
+                    const auto type = (action & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_MOVE ? TOUCH_MOTION : TOUCH_CANCEL;
                     for (uint32_t index = 0; index < motionEvent->pointerCount; ++index)
                         onNativeTouch(type, index, motionEvent);
                     break;

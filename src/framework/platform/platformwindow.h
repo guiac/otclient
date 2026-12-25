@@ -155,7 +155,8 @@ protected:
 
     void updateUnmaximizedCoords();
 
-    enum class TouchAction { Down, Move, Up };
+    enum class TouchAction { Down, Move, Up, Cancel };
+    // Cancel: the system took the gesture (swipe home); nothing under the finger is clicked
     // pos in interface pixels. Tap = left click, tap longer than half a second = right click
     void processTouch(TouchAction action, int finger, const Point& pos);
     void processTouchAsMouse(TouchAction action, int finger, const Point& pos);

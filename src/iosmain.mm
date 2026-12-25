@@ -72,7 +72,7 @@ static OTGameView* s_view = nil;
         }
         const CGPoint p = [touch locationInView:self];
         g_iosWindow.pushEvent({ type, ::Point((int)(p.x * scale), (int)(p.y * scale)), {}, Fw::KeyUnknown, (int)finger });
-        if (type == IosWindow::EventType::TouchUp)
+        if (type == IosWindow::EventType::TouchUp || type == IosWindow::EventType::TouchCancel)
             _fingers[finger] = NSNull.null;
     }
 }
@@ -80,7 +80,7 @@ static OTGameView* s_view = nil;
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event { [self push:IosWindow::EventType::TouchDown touches:touches]; }
 - (void)touchesMoved:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event { [self push:IosWindow::EventType::TouchMove touches:touches]; }
 - (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event { [self push:IosWindow::EventType::TouchUp touches:touches]; }
-- (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event { [self touchesEnded:touches withEvent:event]; }
+- (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event { [self push:IosWindow::EventType::TouchCancel touches:touches]; }
 
 // keyboard
 - (BOOL)canBecomeFirstResponder { return YES; }

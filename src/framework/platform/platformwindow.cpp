@@ -126,10 +126,10 @@ void PlatformWindow::processTouch(const TouchAction action, const int finger, co
             m_touchPadPos = pos;
             if (std::abs(pos.x - m_touchPadOrigin.x) > dragThreshold || std::abs(pos.y - m_touchPadOrigin.y) > dragThreshold)
                 m_touchPadMoved = true;
-            if (action != TouchAction::Up)
+            if (action == TouchAction::Down || action == TouchAction::Move)
                 return;
             m_touchPadFinger = -1;
-            if (!m_touchPadFloating || m_touchPadMoved || m_mouseFinger != -1)
+            if (action == TouchAction::Cancel || !m_touchPadFloating || m_touchPadMoved || m_mouseFinger != -1)
                 return;
             tapTicks = m_touchPadTicks;
             tapPos = m_touchPadOrigin;
@@ -140,6 +140,13 @@ void PlatformWindow::processTouch(const TouchAction action, const int finger, co
         processTouchAsMouse(TouchAction::Down, finger, tapPos);
         m_touchPressTicks = tapTicks;
         processTouchAsMouse(TouchAction::Up, finger, tapPos);
+        return;
+    }
+    if (action == TouchAction::Cancel) {
+        if (finger == m_mouseFinger) {
+            m_touchDragging = true; // never the right click of a long press
+            processTouchAsMouse(TouchAction::Up, finger, Point(-10000, -10000));
+        }
         return;
     }
     processTouchAsMouse(action, finger, pos);

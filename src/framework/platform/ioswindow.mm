@@ -135,7 +135,8 @@ void IosWindow::poll()
                 break;
             default: {
                 const auto action = event.type == EventType::TouchDown ? TouchAction::Down
-                    : event.type == EventType::TouchUp ? TouchAction::Up : TouchAction::Move;
+                    : event.type == EventType::TouchUp ? TouchAction::Up
+                    : event.type == EventType::TouchCancel ? TouchAction::Cancel : TouchAction::Move;
                 processTouch(action, event.finger, Point(event.pos.x / m_displayDensity, event.pos.y / m_displayDensity));
                 break;
             }

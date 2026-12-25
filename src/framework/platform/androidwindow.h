@@ -44,6 +44,7 @@ class AndroidWindow : public PlatformWindow
     enum EventType {
         TOUCH_DOWN,
         TOUCH_UP,
+        TOUCH_CANCEL,
         TOUCH_MOTION,
         KEY_DOWN,
         KEY_UP,

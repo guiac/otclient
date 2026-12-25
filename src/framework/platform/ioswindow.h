@@ -16,7 +16,7 @@
 class IosWindow : public PlatformWindow
 {
 public:
-    enum class EventType { TouchDown, TouchUp, TouchMove, Text, KeyDown, KeyUp };
+    enum class EventType { TouchDown, TouchUp, TouchCancel, TouchMove, Text, KeyDown, KeyUp };
 
     struct NativeEvent
     {
