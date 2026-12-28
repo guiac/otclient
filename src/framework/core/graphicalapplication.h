@@ -82,15 +82,16 @@ public:
     uint16_t getFps() { return m_graphicFrameCounter.getFps(); }
     uint16_t getGraphicsFps() { return m_graphicFrameCounter.getFps(); }
     uint16_t getProcessingFps() { return m_mapProcessFrameCounter.getFps(); }
-    uint8_t getMaxFps() { return m_graphicFrameCounter.getMaxFps(); }
-    uint8_t getTargetFps() { return m_graphicFrameCounter.getTargetFps(); }
+    uint16_t getMaxFps() { return m_graphicFrameCounter.getMaxFps(); }
+    uint16_t getTargetFps() { return m_graphicFrameCounter.getTargetFps(); }
 
     void resetTargetFps() { m_graphicFrameCounter.resetTargetFps(); }
 
     bool isOnInputEvent() { return m_onInputEvent; }
     bool mustOptimize() {
 #ifdef NDEBUG
-        return m_optimize && getMaxFps() >= getFps() && getFps() < 58u;
+        // 0 means "no limit", which is the default
+        return m_optimize && (getMaxFps() == 0 || getMaxFps() >= getFps()) && getFps() < 58u;
 #else
         return false;
 #endif

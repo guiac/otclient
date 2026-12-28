@@ -36,19 +36,29 @@ void resetSelectedPool() {
 
 DrawPoolManager g_drawPool;
 
+namespace {
+    // "auto" atlas: the GPU limit, capped. Another layer is created when it fills up, so a huge first layer
+    // (8192x8192 = 256 MB) only wastes video memory, which phones share with everything else.
+#if defined(ANDROID) || defined(OTCLIENT_IOS)
+    constexpr int MAX_AUTO_ATLAS_SIZE = 2048;
+#else
+    constexpr int MAX_AUTO_ATLAS_SIZE = 4096;
+#endif
+
+    // int on purpose: GPUs that report 32768 overflowed the int16_t of the config and silently lost the atlas
+    int resolveAtlasSize(const int configured)
+    {
+        return configured == 0 ? std::min<int>(g_graphics.getMaxTextureSize(), MAX_AUTO_ATLAS_SIZE) : configured;
+    }
+}
+
 void DrawPoolManager::init(const uint16_t spriteSize)
 {
     if (spriteSize != 0)
         m_spriteSize = spriteSize;
 
-    auto mapAtlasSize = g_configs.getPublicConfig().graphics.mapAtlasSize;
-    auto foregroundAtlasSize = g_configs.getPublicConfig().graphics.foregroundAtlasSize;
-
-    if (mapAtlasSize == 0)
-        mapAtlasSize = g_graphics.getMaxTextureSize();
-
-    if (foregroundAtlasSize == 0)
-        foregroundAtlasSize = g_graphics.getMaxTextureSize();
+    const int mapAtlasSize = resolveAtlasSize(g_configs.getPublicConfig().graphics.mapAtlasSize);
+    const int foregroundAtlasSize = resolveAtlasSize(g_configs.getPublicConfig().graphics.foregroundAtlasSize);
 
     auto atlasMap = mapAtlasSize > 0 ? std::make_shared<TextureAtlas>(Fw::TextureAtlasType::MAP, mapAtlasSize) : nullptr;
     auto atlasForeground = foregroundAtlasSize > 0 ? std::make_shared<TextureAtlas>(Fw::TextureAtlasType::FOREGROUND, foregroundAtlasSize, true) : nullptr;
