@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Called by name from C++ (JNI): our bridge and the GameActivity of the Android games library
+-keep,includedescriptorclasses class com.otclient.** { *; }
+-keep,includedescriptorclasses class com.google.androidgamesdk.** { *; }
+# the C++ side of GameActivity looks up its methods by signature and reads these fields
+-keep class androidx.core.graphics.Insets { *; }
+-keep class androidx.core.view.WindowInsetsCompat$Type { *; }
+-keepclasseswithmembernames class * { native <methods>; }

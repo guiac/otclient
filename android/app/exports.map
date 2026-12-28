@@ -1,0 +1,7 @@
+{
+  global:
+    Java_*;
+    GameActivity_onCreate;
+  local:
+    *;
+};

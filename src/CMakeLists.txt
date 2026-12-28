@@ -611,6 +611,9 @@ endif(SPEED_UP_BUILD_UNITY)
 
 if(ANDROID)
   target_sources(${PROJECT_NAME} PRIVATE androidmain.cpp main.cpp)
+  # only what Java calls stays exported: the other ~39000 symbol names were 5 MB of the library
+  target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--version-script=${CMAKE_SOURCE_DIR}/android/app/exports.map")
+  set_target_properties(${PROJECT_NAME} PROPERTIES LINK_DEPENDS "${CMAKE_SOURCE_DIR}/android/app/exports.map")
 elseif(OTCLIENT_IOS)
   target_sources(${PROJECT_NAME} PRIVATE iosmain.mm main.cpp)
   # UIKit owns the real main(); see iosmain.mm
