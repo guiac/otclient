@@ -11,7 +11,15 @@ local refreshVirtualFloors
 -- Underground floors (8-15) always use Map View.
 local SEA_FLOOR = 7
 
+-- GDMOT: the satellite and static minimap assets are pictures of another world. Drawing them over our coordinates
+-- shows an empty blue map, so they are never loaded and the tab uses the explored minimap (Map View).
+local USE_ASSET_MAPS = false
+
 local function ensureViewFloorsLoaded()
+    if not USE_ASSET_MAPS then
+        return
+    end
+
     local assetsDir = string.format("/data/things/%d", g_game.getClientVersion())
 
     -- Reset when switching game versions
@@ -134,7 +142,7 @@ function Cyclopedia.loadMap()
     local initialZoom = minimapWidget:getZoom()
     minimapWidget:load()
     minimapWidget:setZoom(initialZoom)
-    minimapWidget:setUseStaticMinimap(true)
+    minimapWidget:setUseStaticMinimap(USE_ASSET_MAPS)
 
     -- Load satellite chunks for the floors needed by the current view only.
     -- Additional floors are indexed on demand when the user navigates deeper.
