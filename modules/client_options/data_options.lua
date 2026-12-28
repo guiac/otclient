@@ -212,7 +212,7 @@ return {
             local text, v = value, value
             if value <= 0 or value >= 501 then
                 text = 'max'
-                v = 0
+                v = g_platform.isMobile() and 60 or 0 -- 90 and 120 Hz phones would only drain the battery faster
             end
 
             panels.graphicsPanel:recursiveGetChildById('backgroundFrameRate'):setText(tr('Game framerate limit: %s', text))
