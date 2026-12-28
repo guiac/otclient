@@ -1,6 +1,6 @@
 Panel
   id: background
-  image-source: /images/background
+  background-color: black
   image-smooth: false
   image-fixed-ratio: true
   anchors.top: parent.top
