@@ -45,6 +45,7 @@
 #include <emscripten/emscripten.h>
 #endif
 #include <framework/html/htmlmanager.h>
+#include <framework/platform/platform.h>
 #include <framework/platform/platformwindow.h>
 
 GraphicalApplication g_app;
@@ -146,7 +147,7 @@ void GraphicalApplication::mainLoop() {
     }
 
     const auto FPS = [this] {
-        m_mapProcessFrameCounter.setTargetFps(g_window.vsyncEnabled() || getMaxFps() || getTargetFps() ? 500u : 0u);
+        updateMapProcessRate();
         return m_graphicFrameCounter.getFps();
     };
 
@@ -162,6 +163,14 @@ void GraphicalApplication::mainLoop() {
     }
 }
 #endif
+
+// How many times per second the map thread wakes up to read the network, run events and prepare the next frame.
+// Phones wake up half as often to save battery; on the PC the saving is not worth the 3 ms added to each server reply.
+void GraphicalApplication::updateMapProcessRate()
+{
+    const bool limited = g_window.vsyncEnabled() || getMaxFps() || getTargetFps();
+    m_mapProcessFrameCounter.setTargetFps(limited ? (g_platform.isMobile() ? 250u : 500u) : 0u);
+}
 
 bool GraphicalApplication::canDrawMap() const {
     using enum DrawPoolType;
@@ -196,7 +205,7 @@ void GraphicalApplication::run()
 
 #ifndef __EMSCRIPTEN__
     const auto FPS = [this] {
-        m_mapProcessFrameCounter.setTargetFps(g_window.vsyncEnabled() || getMaxFps() || getTargetFps() ? 500u : 0u);
+        updateMapProcessRate();
         return m_graphicFrameCounter.getFps();
     };
 #endif

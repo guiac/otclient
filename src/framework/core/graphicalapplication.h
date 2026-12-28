@@ -144,6 +144,7 @@ protected:
 
 private:
     bool canDrawMap() const;
+    void updateMapProcessRate();
     bool m_onInputEvent{ false };
     bool m_optimize{ true };
     bool m_forceEffectOptimization{ true };
