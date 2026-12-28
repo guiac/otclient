@@ -74,6 +74,12 @@ public:
     // so new call-sites should omit it.
     int post(const std::string& url, const std::string& data, int timeout = 5, bool isJson = false, bool checkContentLength = true);
     int download(const std::string& url, const std::string& path, int timeout = 5);
+    // Downloads bytes [first, last) of a remote zip (HTTP Range) and writes its entries to the work dir as they arrive,
+    // so neither the zip nor the range is ever held in memory. The range must start and end on entry boundaries, and
+    // every entry must be under prefix, which is replaced by destination.
+    // Lua gets onDownloadZipProgress(id, offset) and onDownloadZip(id, error, offset); offset is the end of the last
+    // entry written, where an interrupted download can be resumed.
+    int downloadZip(const std::string& url, int first, int last, const std::string& prefix, const std::string& destination, int timeout = 5);
     int ws(const std::string& url, int timeout = 5);
     bool wsSend(int operationId, const std::string& message);
     bool wsClose(int operationId);
@@ -142,5 +148,4 @@ private:
 
 extern Http g_http;
 #ifndef __EMSCRIPTEN__
-extern std::shared_ptr<ix::HttpClient> g_ixHttpClient;
 #endif

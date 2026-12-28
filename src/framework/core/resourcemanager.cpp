@@ -604,9 +604,9 @@ bool ResourceManager::writeFileBuffer(const std::string& fileName, const uint8_t
         return false;
     }
 
-    PHYSFS_writeBytes(file, data, size);
-    PHYSFS_close(file);
-    return true;
+    // a full disk shows up here or only when the buffer is flushed by the close
+    const bool written = PHYSFS_writeBytes(file, data, size) == static_cast<PHYSFS_sint64>(size);
+    return PHYSFS_close(file) != 0 && written;
 }
 
 bool ResourceManager::writeFileStream(const std::string& fileName, std::iostream& in)
@@ -1127,6 +1127,24 @@ bool ResourceManager::writeFileContentsToWorkDir(const std::string& fileName, co
         return false;
 
     const bool ok = writeFileBuffer(fileName, reinterpret_cast<const uint8_t*>(data.c_str()), data.size(), true);
+    setWriteDir(oldWriteDir);
+    addSearchPath(getWorkDir(), true);
+    return ok;
+}
+
+bool ResourceManager::writeFilesToWorkDir(const std::vector<std::pair<std::string, std::string>>& files)
+{
+    const auto oldWriteDir = getWriteDir();
+    if (!setWriteDir(getWorkDir()))
+        return false;
+
+    bool ok = true;
+    for (const auto& [fileName, data] : files) {
+        if (!writeFileBuffer(fileName, reinterpret_cast<const uint8_t*>(data.data()), static_cast<uint32_t>(data.size()), true)) {
+            ok = false;
+            break;
+        }
+    }
     setWriteDir(oldWriteDir);
     addSearchPath(getWorkDir(), true);
     return ok;

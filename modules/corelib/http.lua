@@ -72,6 +72,24 @@ function HTTP.download(url, file, callback, progressCallback)
   return operation
 end
 
+-- Bytes [first, last) of a remote zip, written to the work dir entry by entry (see Http::downloadZip in C++).
+-- callback(err, offset) and progressCallback(offset): offset is where an interrupted download can be resumed.
+-- Older executables do not have it: check HTTP.canDownloadZip() first.
+function HTTP.canDownloadZip()
+  return g_http ~= nil and g_http.downloadZip ~= nil
+end
+
+function HTTP.downloadZip(url, first, last, prefix, destination, callback, progressCallback)
+  local operation = g_http.downloadZip(url, first, last, prefix, destination, HTTP.timeout)
+  HTTP.operations[operation] = {
+    type = "zip",
+    url = url,
+    callback = callback,
+    progressCallback = progressCallback
+  }
+  return operation
+end
+
 function HTTP.downloadImage(url, callback)
   if not g_http or not g_http.download then
     return error("HTTP.downloadImage is not supported")
@@ -215,6 +233,20 @@ function HTTP.onDownload(operationId, url, err, path, checksum)
   end
 end
 
+function HTTP.onDownloadZip(operationId, err, offset)
+  local operation = HTTP.operations[operationId]
+  if operation and operation.callback then
+    operation.callback(err ~= "" and err or nil, offset)
+  end
+end
+
+function HTTP.onDownloadZipProgress(operationId, offset)
+  local operation = HTTP.operations[operationId]
+  if operation and operation.progressCallback then
+    operation.progressCallback(offset)
+  end
+end
+
 function HTTP.onDownloadProgress(operationId, url, progress, speed)
   local operation = HTTP.operations[operationId]
   if operation == nil then
@@ -300,6 +332,8 @@ connect(g_http,
     onPostProgress = HTTP.onPostProgress,
     onDownload = HTTP.onDownload,
     onDownloadProgress = HTTP.onDownloadProgress,
+    onDownloadZip = HTTP.onDownloadZip,
+    onDownloadZipProgress = HTTP.onDownloadZipProgress,
     onWsOpen = HTTP.onWsOpen,
     onWsMessage = HTTP.onWsMessage,
     onWsClose = HTTP.onWsClose,

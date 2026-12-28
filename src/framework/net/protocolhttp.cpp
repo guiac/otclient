@@ -603,10 +603,122 @@ bool Http::cancel(int id)
     return true;
 }
 
-#else
-std::shared_ptr<ix::HttpClient> g_ixHttpClient;
+int Http::downloadZip(const std::string& url, int, int, const std::string&, const std::string&, int)
+{
+    g_logger.error("Http::downloadZip is not supported in the browser ({})", url);
+    return -1;
+}
 
+#else
 namespace {
+    // Each ix::HttpClient answers one request at a time, in order. Small requests rotate among a few of them, and the
+    // long zip download has its own, so it never holds back a login.
+    constexpr size_t HTTP_CLIENTS = 4;
+    std::array<std::unique_ptr<ix::HttpClient>, HTTP_CLIENTS> g_ixHttpClients;
+    std::unique_ptr<ix::HttpClient> g_ixZipClient;
+
+    ix::HttpClient& nextHttpClient()
+    {
+        static std::atomic<size_t> next{ 0 };
+        return *g_ixHttpClients[next++ % HTTP_CLIENTS];
+    }
+
+    // Zip entries out of a byte stream that starts on a local file header. Only what our source uses: stored or
+    // deflated entries with the sizes in the local header.
+    class ZipStreamReader
+    {
+    public:
+        ZipStreamReader(std::string prefix, std::string destination) :
+            m_prefix(std::move(prefix)), m_destination(std::move(destination)) {}
+
+        using Files = std::vector<std::pair<std::string, std::string>>;
+
+        // false when the data is not what is expected
+        bool feed(const std::string& chunk, Files& files)
+        {
+            m_buffer.append(chunk);
+            size_t pos = 0;
+            while (m_buffer.size() - pos >= HEADER_SIZE) {
+                const auto* header = reinterpret_cast<const uint8_t*>(m_buffer.data()) + pos;
+                if (read32(header) != 0x04034b50)
+                    return false;
+
+                const auto flags = read16(header + 6);
+                const auto method = read16(header + 8);
+                const auto crc = read32(header + 14);
+                const size_t packedSize = read32(header + 18);
+                const size_t size = read32(header + 22);
+                const size_t nameSize = read16(header + 26);
+                const size_t dataOffset = HEADER_SIZE + nameSize + read16(header + 28);
+                if ((flags & ~UTF8_NAME) != 0 || (method != 0 && method != Z_DEFLATED) || packedSize > MAX_ENTRY_SIZE || size > MAX_ENTRY_SIZE)
+                    return false;
+
+                if (m_buffer.size() - pos < dataOffset + packedSize)
+                    break; // the rest is still coming
+
+                const std::string name = m_buffer.substr(pos + HEADER_SIZE, nameSize);
+                if (!name.starts_with(m_prefix) || !isSafe(name))
+                    return false;
+
+                if (!name.ends_with('/')) {
+                    std::string contents;
+                    if (!unpack(header + dataOffset, packedSize, size, method, contents)
+                        || crc32(0, reinterpret_cast<const Bytef*>(contents.data()), static_cast<uInt>(contents.size())) != crc)
+                        return false;
+                    files.emplace_back(m_destination + name.substr(m_prefix.size()), std::move(contents));
+                }
+                pos += dataOffset + packedSize;
+            }
+            m_buffer.erase(0, pos);
+            m_consumed += pos;
+            return true;
+        }
+
+        size_t consumed() const { return m_consumed; }
+
+    private:
+        static constexpr size_t HEADER_SIZE = 30;
+        static constexpr size_t MAX_ENTRY_SIZE = 64 * 1024 * 1024;
+        static constexpr uint16_t UTF8_NAME = 1 << 11;
+
+        static uint16_t read16(const uint8_t* p) { return static_cast<uint16_t>(p[0] | p[1] << 8); }
+        static uint32_t read32(const uint8_t* p) { return read16(p) | static_cast<uint32_t>(read16(p + 2)) << 16; }
+
+        static bool isSafe(const std::string& name)
+        {
+            return !name.starts_with('/') && name.find("..") == std::string::npos
+                && name.find_first_of(std::string_view(":\\\0", 3)) == std::string::npos;
+        }
+
+        static bool unpack(const uint8_t* data, const size_t packedSize, const size_t size, const uint16_t method, std::string& out)
+        {
+            if (method == 0) {
+                out.assign(reinterpret_cast<const char*>(data), packedSize);
+                return packedSize == size;
+            }
+
+            // one spare byte: inflate needs room to reach the end of an empty entry
+            out.resize(size + 1);
+            z_stream stream{};
+            if (inflateInit2(&stream, -MAX_WBITS) != Z_OK)
+                return false;
+            stream.next_in = const_cast<Bytef*>(data);
+            stream.avail_in = static_cast<uInt>(packedSize);
+            stream.next_out = reinterpret_cast<Bytef*>(out.data());
+            stream.avail_out = static_cast<uInt>(out.size());
+            const int ret = inflate(&stream, Z_FINISH);
+            const size_t total = stream.total_out;
+            inflateEnd(&stream);
+            out.resize(size);
+            return ret == Z_STREAM_END && total == size;
+        }
+
+        std::string m_prefix;
+        std::string m_destination;
+        std::string m_buffer;
+        size_t m_consumed = 0;
+    };
+
     // phones have no OpenSSL certificate store to read: use the list shipped with the client
     ix::SocketTLSOptions tlsOptions()
     {
@@ -629,10 +741,12 @@ void Http::init()
     // call can rely on it being available. Lazy initialization from each
     // public method was not thread-safe and could construct a second client
     // if a request came in after Http::terminate() reset the pointer.
-    if (!g_ixHttpClient) {
-        g_ixHttpClient = std::make_shared<ix::HttpClient>(true);
-        g_ixHttpClient->setTLSOptions(tlsOptions());
+    for (auto& client : g_ixHttpClients) {
+        client = std::make_unique<ix::HttpClient>(true);
+        client->setTLSOptions(tlsOptions());
     }
+    g_ixZipClient = std::make_unique<ix::HttpClient>(true);
+    g_ixZipClient->setTLSOptions(tlsOptions());
     m_working.store(true);
 }
 
@@ -676,7 +790,10 @@ void Http::terminate()
         }
     }
 
-    g_ixHttpClient.reset();
+    // joins the threads: the requests above were already told to stop
+    for (auto& client : g_ixHttpClients)
+        client.reset();
+    g_ixZipClient.reset();
     ix::uninitNetSystem();
 }
 
@@ -685,7 +802,7 @@ int Http::get(const std::string& url, int timeout)
     if (!timeout)
         timeout = 2;
 
-    if (!m_working.load() || !g_ixHttpClient) {
+    if (!m_working.load()) {
         g_logger.error("Http::get called while the client is not running ({})", url);
         return -1;
     }
@@ -735,7 +852,7 @@ int Http::get(const std::string& url, int timeout)
         });
     };
 
-    if (!g_ixHttpClient->performRequest(request, callback)) {
+    if (!nextHttpClient().performRequest(request, callback)) {
         const std::string error = "http_error::queue";
         std::string body;
         result->finished = true;
@@ -759,7 +876,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
         return -1;
     }
 
-    if (!m_working.load() || !g_ixHttpClient) {
+    if (!m_working.load()) {
         g_logger.error("Http::post called while the client is not running ({})", url);
         return -1;
     }
@@ -817,7 +934,7 @@ int Http::post(const std::string& url, const std::string& data, int timeout, boo
         });
     };
 
-    if (!g_ixHttpClient->performRequest(request, callback)) {
+    if (!nextHttpClient().performRequest(request, callback)) {
         const std::string error = "http_error::queue";
         std::string body;
         result->finished = true;
@@ -837,7 +954,7 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
     if (!timeout)
         timeout = 2;
 
-    if (!m_working.load() || !g_ixHttpClient) {
+    if (!m_working.load()) {
         g_logger.error("Http::download called while the client is not running ({})", url);
         return -1;
     }
@@ -883,19 +1000,17 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
 
     const auto callback = [this, operationId, result, path](const ix::HttpResponsePtr& response) {
         std::string error;
-        std::string body;
         result->finished = true;
         if (response) {
             result->status = response->statusCode;
-            result->response = response->body;
             result->size = static_cast<int>(response->body.size());
+            result->response = std::move(response->body);
             result->progress = 100;
         }
         error = describeHttpError(response, result->canceled.load());
         result->error = error;
-        body = result->response;
 
-        const auto checksum = g_crypt.crc32(body, false);
+        const auto checksum = g_crypt.crc32(result->response, false);
         unregisterOperation(operationId);
 
         g_dispatcher.addEvent([this, result, path, error, checksum] {
@@ -910,7 +1025,7 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
         });
     };
 
-    if (!g_ixHttpClient->performRequest(request, callback)) {
+    if (!nextHttpClient().performRequest(request, callback)) {
         const std::string error = "http_error::queue";
         std::string body;
         result->finished = true;
@@ -923,6 +1038,83 @@ int Http::download(const std::string& url, const std::string& path, int timeout)
         });
     }
 
+    return operationId;
+}
+
+int Http::downloadZip(const std::string& url, const int first, const int last, const std::string& prefix, const std::string& destination, int timeout)
+{
+    if (!timeout)
+        timeout = 2;
+
+    if (!m_working.load() || first < 0 || last <= first) {
+        g_logger.error("Http::downloadZip called while the client is not running, or with a bad range ({})", url);
+        return -1;
+    }
+
+    struct State
+    {
+        explicit State(ZipStreamReader reader) : reader(std::move(reader)) {}
+        ZipStreamReader reader; // network thread
+        bool invalid = false; // network thread
+        int written = 0; // dispatcher thread
+        std::atomic_bool writeFailed{ false };
+    };
+    const auto state = std::make_shared<State>(ZipStreamReader(prefix, destination));
+    state->written = first;
+
+    int operationId = 0;
+    auto result = registerOperation(url, operationId);
+    auto request = buildRequest(url, ix::HttpClient::kGet, timeout);
+    request->extraHeaders["Range"] = fmt::format("bytes={}-{}", first, last - 1);
+    result->request = request;
+
+    // the request owns this callback: a strong reference back to it would never be released
+    request->onChunkCallback = [result, state, first, weakRequest = std::weak_ptr(request)](const std::string& chunk) {
+        const auto stop = [&weakRequest] {
+            if (const auto request = weakRequest.lock())
+                request->cancel = true;
+        };
+        if (state->invalid || state->writeFailed.load() || result->canceled.load())
+            return stop();
+
+        ZipStreamReader::Files files;
+        if (!state->reader.feed(chunk, files)) {
+            state->invalid = true;
+            return stop();
+        }
+        if (files.empty())
+            return;
+
+        // PhysFS has a single write dir, so every write of the client happens in the dispatcher thread
+        g_dispatcher.addEvent([result, state, files = std::move(files), offset = first + static_cast<int>(state->reader.consumed())] {
+            if (state->writeFailed.load() || result->canceled.load())
+                return;
+            if (!g_resources.writeFilesToWorkDir(files)) {
+                state->writeFailed = true;
+                return;
+            }
+            state->written = offset;
+            g_lua.callGlobalField("g_http", "onDownloadZipProgress", result->operationId, offset);
+        });
+    };
+
+    const auto callback = [this, operationId, result, state, last](const ix::HttpResponsePtr& response) {
+        result->finished = true;
+        auto error = describeHttpError(response, result->canceled.load());
+        if (state->invalid)
+            error = "zip";
+        unregisterOperation(operationId);
+
+        g_dispatcher.addEvent([result, state, last, error = std::move(error)]() mutable {
+            if (state->writeFailed.load())
+                error = "disk";
+            else if (error.empty() && state->written != last)
+                error = "zip";
+            g_lua.callGlobalField("g_http", "onDownloadZip", result->operationId, error, state->written);
+        });
+    };
+
+    g_ixZipClient->performRequest(request, callback);
     return operationId;
 }
 
@@ -1161,7 +1353,7 @@ HttpResult_ptr Http::registerOperation(const std::string& url, int& operationId)
 
 std::shared_ptr<ix::HttpRequestArgs> Http::buildRequest(const std::string& url, const std::string& verb, int timeout)
 {
-    auto request = g_ixHttpClient->createRequest(url, verb);
+    auto request = g_ixZipClient->createRequest(url, verb);
     request->connectTimeout = timeout;
     if (m_enable_time_out_on_read_write) {
         request->transferTimeout = timeout;
