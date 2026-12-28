@@ -23,6 +23,7 @@
 #include "garbagecollection.h"
 
 #include "client/const.h"
+#include "client/spriteappearances.h"
 #include "client/thingtype.h"
 #include "client/thingtypemanager.h"
 #include "framework/graphics/declarations.h"
@@ -34,12 +35,16 @@
 constexpr uint32_t LUA_TIME = 15 * 60 * 1000; // 15min
 constexpr uint32_t TEXTURE_TIME = 30 * 60 * 1000; // 30min
 constexpr uint32_t THINGTYPE_TIME = 2 * 1000; // 2seg
+constexpr uint32_t SPRITESHEET_TIME = 10 * 1000; // 10seg
 
-Timer lua_timer, texture_timer, drawpool_timer, thingtype_timer;
+Timer lua_timer, texture_timer, drawpool_timer, thingtype_timer, spritesheet_timer;
 
 void GarbageCollection::poll() {
     if (canCheck(thingtype_timer, THINGTYPE_TIME))
         thingType();
+
+    if (canCheck(spritesheet_timer, SPRITESHEET_TIME))
+        g_spriteAppearances.releaseIdleSheets(60 * 1000);
 
     if (canCheck(texture_timer, TEXTURE_TIME))
         texture();

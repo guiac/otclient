@@ -86,7 +86,7 @@ void ThingType::unserializeAppearance(const uint16_t clientId, const ThingCatego
             const int groupPhases = std::max<int>(1, spritesPhases.size());
             m_animationPhases += groupPhases;
 
-            if (const auto& sheet = g_spriteAppearances.getSheetBySpriteId(spriteInfo.sprite_id(0), false)) {
+            if (const auto& sheet = g_spriteAppearances.getSheetBySpriteId(spriteInfo.sprite_id(0))) {
                 m_size = sheet->getSpriteSize() / g_gameConfig.getSpriteSize();
             }
 

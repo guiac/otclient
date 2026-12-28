@@ -96,9 +96,17 @@ public:
     int lastId = 0;
 
     SpriteLayout spriteLayout = SpriteLayout::SIZE_32_32;
-    std::atomic<SpriteLoadState> m_loadingState = SpriteLoadState::NONE;
-    std::unique_ptr<uint8_t[]> data;
     std::string file;
+
+private:
+    friend class SpriteAppearances;
+
+    // guards everything below: sheets are read by the texture loading threads and released by the garbage collection
+    std::mutex m_mutex;
+    SpriteLoadState m_loadingState = SpriteLoadState::NONE;
+    std::shared_ptr<uint8_t[]> m_data; // whoever is copying from it keeps its own reference
+    ticks_t m_lastUse = 0;
+    ticks_t m_retryAt = 0; // after a failure
 };
 
 //@bindsingleton g_spriteAppearances
@@ -116,16 +124,16 @@ public:
     void setPath(const std::string& path) { m_path = path; }
     std::string getPath() const { return m_path; }
 
-    bool loadSpriteSheet(const SpriteSheetPtr& sheet) const;
+    // Pixels of the sheet, read from disk when they are not in memory. Null while another thread is loading it.
+    std::shared_ptr<uint8_t[]> getSheetData(const SpriteSheetPtr& sheet, bool& isLoading) const;
+    // Frees the sheets idle for longer than idleTime. Each one takes 576 KB and is reopened in less than 1 ms.
+    void releaseIdleSheets(ticks_t idleTime);
     void saveSheetToFileBySprite(int id, const std::string& file);
     void saveSheetToFile(const SpriteSheetPtr& sheet, const std::string& file);
-    SpriteSheetPtr getSheetBySpriteId(int id, bool load = true) {
-        bool isLoading = false;
-        return getSheetBySpriteId(id, isLoading, load);
-    }
-    SpriteSheetPtr getSheetBySpriteId(int id, bool& isLoading, bool load = true);
+    SpriteSheetPtr getSheetBySpriteId(int id) const;
 
     void addSpriteSheet(const SpriteSheetPtr& sheet) { m_sheets.emplace_back(sheet); }
+    void sortSheets(); // after the last addSpriteSheet: the lookup is a binary search
 
     ImagePtr getSpriteImage(int id) {
         bool isLoading = false;
@@ -135,6 +143,8 @@ public:
     void saveSpriteToFile(int id, const std::string& file);
 
 private:
+    std::shared_ptr<uint8_t[]> readSheet(const SpriteSheetPtr& sheet) const;
+
     uint32_t m_spritesCount{ 0 };
     std::vector<SpriteSheetPtr> m_sheets;
     std::string m_path;
