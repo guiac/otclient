@@ -481,6 +481,6 @@ Panel
     size: 64 18
     color: #ffffffff
     font: cipsoftFont
-    !text: tr('Chat Off')
+    !text: tr('Chat On')
     &isChecked: false
     @onClick: toggleChat()

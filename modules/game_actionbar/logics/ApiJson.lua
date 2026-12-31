@@ -1112,6 +1112,10 @@ function ApiJson.toggleLockGroup(optionKey, rangeStart, rangeEnd)
     return newState
 end
 
+function ApiJson.getCurrentHotkeySetName()
+    return validateHotkeySet() and ensureState().currentHotkeySetName
+end
+
 function ApiJson.hasCurrentHotkeySet()
     return validateHotkeySet() ~= nil
 end

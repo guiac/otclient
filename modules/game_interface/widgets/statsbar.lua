@@ -20,7 +20,7 @@ local statsBarsDimensions = {
         height = 52
     },
     Default = {
-        height = 52
+        height = 37 -- mais as linhas de XP e habilidades (skillsGeometry)
     },
     Parallel = {
         height = 55
@@ -78,7 +78,18 @@ local currentStats = {
     placement = "hide"
 }
 
+StatsBar = {}
+
 local skillsLineHeight = 20
+-- estilo "default" com a altura do cliente do global: linhas mais juntas e o painel termina nas setas das colunas
+local function skillsGeometry()
+    local name = StatsBar.getCurrentStatsBarWithPositionName()
+    if name == 'DefaultOnTop' or name == 'DefaultOnBottom' then
+        return 16, 1, 37
+    end
+    return skillsLineHeight, 5, 40
+end
+
 local skillsTuples = {
     { skill = nil,             key = 'experience', icon = '/images/icons/icon_experience', placement = 'center', order = 0, name = "Level" },
     { skill = nil,             key = 'magic',      icon = '/images/icons/icon_magic',      placement = 'left',   order = 1, name = "Magic Level" },
@@ -91,7 +102,6 @@ local skillsTuples = {
     { skill = Skill.Fishing,   key = 'fishing',    icon = '/images/icons/icon_fishing',    placement = 'right',  order = 4, name = "Fishing Fighting Skill" },
 }
 
-StatsBar = {}
 
 function getConfigurations()
     -- This method will return all the stats bar configurations.
@@ -132,7 +142,8 @@ local function reloadSkillsTab(skills, parent)
 
     statsBar:setHeight(statsBar:getHeight() - skills:getHeight())
 
-    parent:setHeight(parent:getHeight() - (40 + skills:getHeight()))
+    local lineHeight, linesPadding, baseHeight = skillsGeometry()
+    parent:setHeight(parent:getHeight() - (baseHeight + skills:getHeight()))
     skills:setHeight(0)
     skills:destroyChildren()
     local lines = 0
@@ -143,9 +154,11 @@ local function reloadSkillsTab(skills, parent)
         widget:setId('statsbar_skill_' .. skillTuple.key)
         widget:addAnchor(AnchorTop, 'parent', AnchorTop)
         if lastPlacement == 'left' then
-            widget:setMarginTop(lines * skillsLineHeight)
+            widget:setHeight(lineHeight)
+            widget:setMarginTop(lines * lineHeight)
         else
-            widget:setMarginTop((lines - 1) * skillsLineHeight)
+            widget:setHeight(lineHeight)
+            widget:setMarginTop((lines - 1) * lineHeight)
         end
         widget.level = widget:getChildById('level')
         widget.icon = widget:getChildById('icon')
@@ -199,8 +212,11 @@ local function reloadSkillsTab(skills, parent)
         end
     end
 
-    skills:setHeight((lines * skillsLineHeight) + 5)
-    parent:setHeight(40 + skills:getHeight())
+    if lines == 0 and baseHeight < 40 then
+        linesPadding = 17 -- sem linhas o painel ainda cobre as setas das colunas
+    end
+    skills:setHeight((lines * lineHeight) + linesPadding)
+    parent:setHeight(baseHeight + skills:getHeight())
     statsBar:setHeight(statsBar:getHeight() + skills:getHeight())
 end
 

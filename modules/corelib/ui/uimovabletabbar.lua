@@ -341,7 +341,11 @@ function UIMoveableTabBar:addTab(text, panel, menuCallback)
         end
         tab:setMarginLeft(newMargin)
 
-        hideTabs(self, true, self.postTabs, tab:getWidth())
+        -- com a tela do jogo ainda fechada a largura não vale: esconder aqui inverteria a ordem das abas
+        -- (o onGeometryChange acerta o que não couber)
+        if self:isVisible() then
+            hideTabs(self, true, self.postTabs, tab:getWidth())
+        end
         table.insert(self.tabs, tab)
         if #self.tabs == 1 then
             self:selectTab(tab)

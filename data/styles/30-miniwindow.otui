@@ -189,14 +189,18 @@ MiniWindow < UIMiniWindow
     image-size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 98 0 14 14
+    // como no global, sem cadeado à vista: aparece com o mouse em cima ou com a janela travada
+    opacity: 0
 
     $hover:
+      opacity: 1
       image-clip: 98 14 14 14
 
     $pressed:
       image-clip: 98 28 14 14
 
     $on:
+      opacity: 1
       image-clip: 84 0 14 14
 
     $on hover:

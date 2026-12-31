@@ -219,6 +219,12 @@ function cancel()
     hide()
 end
 
+-- F1 a F12 vazias aqui não são de ninguém: ficam para os botões da barra de ações, como no global
+local function isEmptyFunctionKey(keyCombo, setting)
+    return keyCombo:match('^F%d+$') ~= nil
+        and not (setting and (setting.itemId or setting.action or (setting.value and #tostring(setting.value) > 0)))
+end
+
 function load(forceDefaults)
     local serverHost = nil
     hotkeysManagerLoaded = false
@@ -244,8 +250,10 @@ function load(forceDefaults)
         if not table.empty(hotkeys) then
             for keyCombo, setting in pairs(hotkeys) do
                 keyCombo = tostring(keyCombo)
-                addKeyCombo(keyCombo, setting)
-                hotkeyList[keyCombo] = setting
+                if not isEmptyFunctionKey(keyCombo, setting) then
+                    addKeyCombo(keyCombo, setting)
+                    hotkeyList[keyCombo] = setting
+                end
             end
         end
     end
@@ -319,7 +327,9 @@ end
 function loadDefautComboKeys()
     if not defaultComboKeys then
         for i = 1, 12 do
-            addKeyCombo('F' .. i)
+            if not isEmptyFunctionKey('F' .. i) then
+                addKeyCombo('F' .. i)
+            end
         end
         for i = 1, 4 do
             addKeyCombo('Shift+F' .. i)
