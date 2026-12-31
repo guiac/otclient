@@ -184,14 +184,15 @@ local function onFreeCapacityChange(player, freeCapacity)
     end
     if freeCapacity > 99999 then
         freeCapacity = math.min(9999, math.floor(freeCapacity / 1000)) .. "k"
-    elseif freeCapacity > 999 then
+    else
         freeCapacity = math.floor(freeCapacity)
-    elseif freeCapacity > 99 then
-        freeCapacity = math.floor(freeCapacity * 10) / 10
     end
     local ui = getInventoryUi()
     if ui.capacityPanel and ui.capacityPanel.capacity then
         ui.capacityPanel.capacity:setText(freeCapacity)
+        -- cinco algarismos não cabem no quadro com a fonte larga, e ela não tem o "k"
+        local pequena = type(freeCapacity) == 'string' or freeCapacity > 9999
+        ui.capacityPanel.capacity:setFont(pequena and 'verdana-9px-bold' or 'verdana-cap-bold')
     end
     if ui.soulAndCapacity and ui.soulAndCapacity.capacity then
         ui.soulAndCapacity.capacity:setText(freeCapacity)
@@ -301,7 +302,9 @@ function inventoryController:onGameStart()
         local lastCombatControls = g_settings.getNode('LastCombatControls')
         if not table.empty(lastCombatControls) then
             if lastCombatControls[char] then
-                g_game.setFightMode(lastCombatControls[char].fightMode)
+                if g_platform.isMobile() then
+                    g_game.setFightMode(lastCombatControls[char].fightMode)
+                end
                 g_game.setChaseMode(lastCombatControls[char].chaseMode)
                 g_game.setSafeFight(lastCombatControls[char].safeFight)
                 if lastCombatControls[char].pvpMode then
@@ -309,6 +312,11 @@ function inventoryController:onGameStart()
                 end
             end
         end
+    end
+    if player and not g_platform.isMobile() then
+        -- sem os botões de modo de ataque na tela, como no global: o servidor trata o cliente novo de lá sempre como
+        -- ataque, e quem tinha parado em defesa ficaria com metade do dano sem ter como mudar
+        g_game.setFightMode(FightOffensive)
     end
     -- LocalPlayer events are registered in onInit (see note there).
     inventoryController:registerEvents(g_game, {
@@ -337,7 +345,7 @@ function inventoryController:onGameStart()
     local showPVPMode = g_game.getFeature(GamePVPMode)
     
     for i, elementGroup in ipairs(elements) do
-        local show = (i == 1 and showBlessings) or (i > 1 and showPVPMode)
+        local show = (i == 1 and showBlessings) or (i == 2 and showPVPMode)
         for _, element in ipairs(elementGroup) do
             if show then
                 element:show()
@@ -346,6 +354,10 @@ function inventoryController:onGameStart()
             end
         end
     end
+    -- os quatro modos de PvP só aparecem com o E ligado; quem entra num modo diferente da pomba já vê qual é
+    local expert = showPVPMode and g_game.getPVPMode() ~= PVPWhiteDove
+    inventoryController.ui.onPanel.expert:setChecked(expert)
+    expertMode(nil, expert)
     inventoryController.ui.onPanel.purseButton:setVisible(g_game.getFeature(GamePurseSlot))
 
     if isPlayerMonk() and player then
@@ -451,7 +463,11 @@ function selectCombat(combat, ignoreUpdate)
 end
 
 function expertMode(self, checked)
-    local ui = getInventoryUi()
+    local ui = inventoryController.ui.onPanel -- o painel minimizado não tem os quatro modos
+    if checked == nil then -- botão do painel minimizado
+        ui.expert:setChecked(not ui.expert:isChecked())
+        return
+    end
 
     ui.whiteDoveBox:setVisible(checked)
     ui.whiteHandBox:setVisible(checked)
